@@ -49,6 +49,16 @@ report("... its size 140 x 50, 640 mode (a 140 x 100 BMP)", None if bmp_size("M.
 report(".A2FM: Double HiRes black & white", loaded("LOAD *:MCA2MORE:PIC.A2FM", 12))
 report("... the same picture as the file loaded so", same("A.C", "NA.C"))
 report("320 x 200 PPM (ComputerEyes' size): a PPM", loaded("LOAD *:MCA2MORE:P320.PPM", 46))
+report("PackBytes, type $08 aux $0000, 8191 bytes: Open takes HiRes", loaded("LOAD *:MCA2MORE:PB.HGR", 9))
+report("... the same picture as the unpacked file", same("PB.C", "PBR.C"))
+report("PackBytes, type $08 aux $0000, 16384 bytes: Double HiRes", loaded("LOAD *:MCA2MORE:PB.DHR", 11))
+report("... the same picture as the unpacked file", same("PBD.C", "PBDR.C"))
+report("PackBytes with a byte missing: a short file, HiRes", loaded("LOAD *:MCA2MORE:PBBAD.HGR", 9))
+report("... its own bytes, padded with zeros", same("PBB.C", "PBBR.C"))
+report("HiRes saved short (8000 bytes): Open takes HiRes", loaded("LOAD *:MCA2MORE:SHORT.HGR", 9))
+report("... padded with zeros", same("SH.C", "SHR.C"))
+report("Double HiRes saved short (16000 bytes): Double HiRes", loaded("LOAD *:MCA2MORE:SHORT.DHR", 11))
+report("... padded with zeros", same("SHD.C", "SHDR.C"))
 fixdir = os.path.join(root, "build", "fixtures", "a2more")
 for name, size, what in (("TALL", "$0140 $0104", "Apple Preferred 320 x 260"), ("WIDE", "$02BC $00D2", "Apple Preferred 700 x 210, 640 mode"),
                          ("M3200", "$0140 $00C8", "Apple Preferred with MULTIPAL (3200 colors)")):

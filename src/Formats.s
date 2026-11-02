@@ -43,7 +43,10 @@ DecodeFile  jsr   ClearScreen
             lda   ForceFmt              ; a format chosen in Load formats
             beq   :auto
             jmp   DecodeForced
-:auto       lda   FileType              ; the file type says which format it is
+:auto       jsr   FotPacked             ; (an Apple II picture, PackBytes with
+            bcs   :byType               ; aux type $0000: before the guesses)
+            rts
+:byType     lda   FileType              ; the file type says which format it is
             cmp   #$00C0
             bne   :notC0
             lda   FileAux
@@ -109,8 +112,11 @@ DecodeFile  jsr   ClearScreen
             bcs   :notApple
             rts
 :notApple   cmp   #0
-            beq   :shrGuess
+            beq   :short
             sec
+            rts
+:short      jsr   FotShort              ; (an Apple II picture saved short:
+            bcs   :shrGuess             ; padded, before the guesses by contents)
             rts
 :shrGuess   jsr   IsIPIName             ; IPI: three files, .R .G .B
             bcs   :notIPI
@@ -1618,6 +1624,260 @@ AddP2       clc
             adc   #0
             sta   p2+2
             rts
+
+*-------------------------------------------------------------
+* Apple II pictures (type $08) of up to 16K that are not a whole HiRes
+* or Double HiRes screen: many are PackBytes data with aux type $0000
+* (FotPacked, tried before the other formats), others were saved without
+* their last bytes (FotShort, when no Apple format took them: padded
+* with zeros). Either way the screen goes to the Apple segment as HiRes
+* (up to 8192 bytes) or Double HiRes. Aux types $4000, $4001 and $8066
+* have their own ways (Apple.s Unpack8, UnLZ4).
+*-------------------------------------------------------------
+
+* FotCand: carry clear if the file is one of these: type $08, 1-16384
+* bytes, not aux type $4000, $4001 or $8066.
+FotCand     lda   FileType
+            cmp   #$0008
+            bne   :no
+            lda   FileLen+2
+            bne   :no
+            lda   FileLen
+            beq   :no
+            cmp   #16385
+            bcs   :no
+            lda   FileAux
+            cmp   #$4000
+            beq   :no
+            cmp   #$4001
+            beq   :no
+            cmp   #$8066
+            beq   :no
+            clc
+            rts
+:no         sec
+            rts
+
+* FotPacked: carry clear (A = format) if the file unpacked to a screen.
+FotPacked   jsr   FotCand
+            bcs   :no
+            lda   FileLen
+            cmp   #8184                 ; (a whole screen: as it is)
+            bcc   :try
+            cmp   #8193
+            bcc   :no
+            cmp   #16376
+            bcs   :no
+:try        jsr   FotBuf
+            bcs   :no
+            jsr   FotUnpack
+            bcs   :free
+            jmp   FotLoad
+:free       jsr   FotFree
+:no         sec
+            rts
+
+* FotShort: carry clear (A = format) if the file, padded with zeros to a
+* screen, loaded.
+FotShort    jsr   FotCand
+            bcs   :no
+            jsr   FotBuf
+            bcs   :no
+            ldy   #0                    ; the file (the zeros are there)
+            sep   #$20
+            mx    %10
+:c          cpy   FileLen
+            bcs   :done
+            lda   [p0],y
+            sta   [p1],y
+            iny
+            bra   :c
+:done       rep   #$20
+            mx    %00
+            lda   FileLen
+            jmp   FotLoad
+:no         sec
+            rts
+
+* FotBuf: a 16K buffer of zeros (FotH, FotBufP; p1), p0 = the file.
+FotBuf      pha
+            pha
+            pea   0
+            pea   $4000
+            lda   UserID
+            pha
+            pea   $C010                 ; (locked, fixed, in one bank)
+            pea   0
+            pea   0
+            Tool  _NewHandle
+            plx
+            ply
+            bcs   :x
+            stx   FotH
+            sty   FotH+2
+            stx   p1
+            sty   p1+2
+            lda   [p1]
+            tax
+            ldy   #2
+            lda   [p1],y
+            sta   p1+2
+            sta   FotBufP+2
+            stx   p1
+            stx   FotBufP
+            ldy   #0
+            tya
+:z          sta   [p1],y
+            iny
+            iny
+            cpy   #$4000
+            bcc   :z
+            lda   FileP
+            sta   p0
+            lda   FileP+2
+            sta   p0+2
+            clc
+:x          rts
+
+FotFree     ldx   #FotH
+            jmp   FreeHandleAt
+
+* FotLoad: A = the bytes of screen in the buffer: loaded as HiRes (up to
+* 8192) or Double HiRes, with the buffer standing for the file; then the
+* file as it was and the buffer freed. out: as DecodeFile
+FotLoad     ldx   #fmtHGR
+            ldy   #8192
+            cmp   #8193
+            bcc   :hgr
+            ldx   #fmtDHR
+            ldy   #16384
+:hgr        stx   FotFmt8
+            lda   FileP
+            sta   FotSaveP
+            lda   FileP+2
+            sta   FotSaveP+2
+            lda   FileLen
+            sta   FotSaveLen
+            sty   FileLen               ; (FileLen+2 is 0)
+            lda   FotBufP
+            sta   FileP
+            lda   FotBufP+2
+            sta   FileP+2
+            lda   FotFmt8
+            jsr   CallApple
+            php
+            pha
+            lda   FotSaveP
+            sta   FileP
+            lda   FotSaveP+2
+            sta   FileP+2
+            lda   FotSaveLen
+            sta   FileLen
+            jsr   FotFree
+            pla
+            plp
+            rts
+
+* FotUnpack: the file as PackBytes data into the buffer. Carry clear if
+* it was that (all of it used, nothing left over) and gave a HiRes
+* (8184-8192 bytes) or Double HiRes (16376-16384) screen: A = its length.
+FotUnpack   stz   FotIn
+            stz   FotOut
+:flag       lda   FotIn
+            cmp   FileLen
+            bcs   :end
+            jsr   FotGet
+            sta   FotFlag
+            and   #$3F
+            inc
+            sta   FotN
+            lda   FotFlag
+            and   #$C0
+            beq   :lit
+            cmp   #$40
+            beq   :rep1
+            cmp   #$80
+            beq   :rep4
+            asl   FotN                  ; (11: one byte, n * 4 times)
+            asl   FotN
+:rep1       jsr   FotGet                ; (01: one byte, n times)
+            bcs   :no
+            sta   FotByte
+:r1         lda   FotByte
+            jsr   FotPut
+            bcs   :no
+            dec   FotN
+            bne   :r1
+            bra   :flag
+:lit        jsr   FotGet                ; (00: n bytes as they are)
+            bcs   :no
+            jsr   FotPut
+            bcs   :no
+            dec   FotN
+            bne   :lit
+            bra   :flag
+:rep4       lda   FotIn                 ; (10: four bytes, n times)
+            sta   FotPat
+:r4         lda   FotPat
+            sta   FotIn
+            ldx   #4
+:r4b        jsr   FotGet                ; (FotGet and FotPut keep X)
+            bcs   :no
+            jsr   FotPut
+            bcs   :no
+            dex
+            bne   :r4b
+            dec   FotN
+            bne   :r4
+            bra   :flag
+:no         sec
+            rts
+:end        lda   FotOut                ; the sizes of the two screens
+            cmp   #8184
+            bcc   :no
+            cmp   #8193
+            bcc   :yes
+            cmp   #16376
+            bcc   :no
+:yes        clc
+            rts
+
+* FotGet: the file's next byte (carry set: none left)
+FotGet      ldy   FotIn
+            cpy   FileLen
+            bcs   :x
+            lda   [p0],y
+            and   #$00FF
+            iny
+            sty   FotIn
+            clc
+:x          rts
+
+* FotPut: A (a byte) into the buffer (carry set: it is full)
+FotPut      ldy   FotOut
+            cpy   #$4000
+            bcs   :x
+            sep   #$20
+            mx    %10
+            sta   [p1],y
+            rep   #$20
+            mx    %00
+            iny
+            sty   FotOut
+            clc
+:x          rts
+
+FotH        adrl  0
+FotBufP     adrl  0
+FotSaveP    adrl  0
+FotSaveLen  dw    0
+FotFmt8     dw    0
+FotIn       dw    0
+FotOut      dw    0
+FotN        dw    0
+FotFlag     dw    0
+FotByte     dw    0
+FotPat      dw    0
 
 *-------------------------------------------------------------
 * PackBytes screen ($C0/0001) and PaintWorks ($C0/0000)

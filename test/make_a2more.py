@@ -144,4 +144,45 @@ mp = [tab() for _ in range(h)]; scbs = [0] * h; rows = picture(w, h, 160)
 save("M3200.APF", apf(w, h, 0, [tab()], scbs, rows, mp), "C00002")
 open(os.path.join(out, "M3200.EXP"), "wb").write(expect(w, h, scbs, rows, lambda y: mp[y]))
 
+# ---- Apple II pictures (type $08) that are not a whole screen (Formats.s FotPacked,
+# FotShort): PackBytes data with aux type $0000, and files saved short (padded).
+def packbytes4(d):                                # all four PackBytes flags
+    out, i = bytearray(), 0
+    while i < len(d):
+        n = 1
+        while i + n < len(d) and n < 256 and d[i + n] == d[i]: n += 1
+        if n >= 8: n &= ~3; out += bytes((0xC0 | (n // 4 - 1), d[i])); i += n; continue   # 11
+        if n >= 3: out += bytes((0x40 | (n - 1), d[i])); i += n; continue                  # 01
+        k = 1
+        while i + 4 * (k + 1) <= len(d) and k < 64 and d[i + 4 * k:i + 4 * k + 4] == d[i:i + 4]: k += 1
+        if k >= 2 and len(set(d[i:i + 4])) > 1: out += bytes((0x80 | (k - 1),)) + d[i:i + 4]; i += 4 * k; continue  # 10
+        j = i + 1
+        while j < len(d) and j - i < 64 and not (j + 2 < len(d) and d[j] == d[j + 1] == d[j + 2]) \
+                and not (j + 8 <= len(d) and d[j:j + 4] == d[j + 4:j + 8]): j += 1
+        out += bytes((j - i - 1,)) + d[i:j]; i = j                                                  # 00
+    return bytes(out)
+def unpackbytes(c):                               # (the decoder, to check the encoder)
+    o, i, flags = bytearray(), 0, set()
+    while i < len(c):
+        f = c[i]; i += 1; n = (f & 63) + 1; flags.add(f >> 6)
+        if f >> 6 == 0: o += c[i:i + n]; i += n
+        elif f >> 6 == 1: o += c[i:i + 1] * n; i += 1
+        elif f >> 6 == 2: o += c[i:i + 4] * n; i += 4
+        else: o += c[i:i + 1] * (4 * n); i += 1
+    return bytes(o), flags
+# (a stripe of four-byte patterns and short runs, so that flags 10 and 01 come up too)
+hgrp = bytearray(hgr[:8191]); hgrp[0x2000 - 0x400:0x2000 - 0x400 + 40] = bytes((0x2A, 0x55, 0x2A, 0x7F)) * 8 + bytes((0x11,)) * 5 + bytes((0x22,)) * 3
+pb = packbytes4(hgrp); u, fl = unpackbytes(pb); assert u == hgrp and fl == {0, 1, 2, 3}, fl
+save("PB.HGR", pb, "080000")                      # (8191 bytes: as HR.COLOR.CHART)
+save("PBREF", hgrp, "060000")
+dhrp = bytearray(dhr)                              # (lines 4-7 of every 8 black: under 16K packed)
+for half in (0, 8192): dhrp[half + 0x1000:half + 0x2000] = bytes(0x1000)
+pbd = packbytes4(dhrp); assert unpackbytes(pbd)[0] == dhrp and len(pbd) < 16376
+save("PB.DHR", pbd, "080000"); save("PBDREF", dhrp, "060000")
+bad = pb + b"\x00"                                 # (its last flag without its byte: not PackBytes
+save("PBBAD.HGR", bad, "080000")                  # data, so a short file, padded)
+save("PBBADREF", bad + bytes(8192 - len(bad)), "060000")
+save("SHORT.HGR", hgr[:8000], "080000"); save("SHORTREF", hgr[:8000] + bytes(192), "060000")
+save("SHORT.DHR", dhr[:16000], "080000"); save("SHORTDREF", dhr[:16000] + bytes(384), "060000")
+
 open(os.path.join(fix, "a2more.types"), "w").write("".join(f"{n} {t}\n" for n, t in types))

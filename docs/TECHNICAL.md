@@ -210,6 +210,13 @@ segment includes.
   files (aux type below $4000, byte 120: 1-7 for HiRes colour or black & white, Double
   HiRes colour or black & white, pages 1 and 2; 0, which most files leave, is taken as
   unset). To fit, PNG's CRC table moved into GIF's tables and is made for each PNG.
+  Type $08 files of up to 16K that are not a whole screen (Formats.s FotPacked, FotShort,
+  as GS Commander reads them): many are PackBytes data with aux type $0000, so Open first
+  unpacks them into a 16K buffer, before any other format, and takes the result when all
+  of the file was used and it gave 8184-8192 (HiRes) or 16376-16384 bytes (Double HiRes).
+  Otherwise the file goes the usual way, and if no Apple format takes it, it is padded
+  with zeros to 8192 or 16384 bytes (a file saved without its last bytes), before the
+  guesses by contents that would read it as PaintWorks.
 - **Apple II save options** (SaveOpts.s A2Opts, a window in the style of PNG save
   options, shown when the save's dialogs are; the choices kept for the next save): the
   dithering, error diffusion, pattern (a 4 x 4 Bayer offset, (2n - 15) x 5 on each colour
