@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MegaconvertGS - box art</title>
+<meta name="robots" content="noindex">
+<!-- The box's faces, drawn here and rendered to pictures by render.sh
+     (front.jpg, back.jpg, spine.jpg, top.jpg). box.html?face=front (back,
+     spine, top) shows one face at its size: 900 x 1180, the spine
+     170 x 1180, the top 900 x 170. The pictures are the program's own: the
+     title screen, its windows and the example conversions in docs/images,
+     and the Finder icon (icon.png). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,500;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root { --deep: #120a4a; --ind: #1d1470; --ind-2: #2c2196; --line: #4a3fc0; --text: #ecebff; --dim: #b9b4ee;
+        --yel: #ffd21f; --yel-d: #e0560f; --r: #ff3b3b; --o: #ff9a1f; --y: #ffe03a; --g: #3ed65a; --b: #36a8ff; --v: #a95cff; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #07052a; font-family: 'Exo 2', sans-serif; color: var(--text); display: flex; gap: 30px; padding: 30px; align-items: flex-start; }
+img { display: block; }
+.px { image-rendering: pixelated; }
+.face { position: relative; width: 900px; height: 1180px; flex: none; overflow: hidden;
+  background: repeating-linear-gradient(180deg, #1a1166 0 40px, #1f1573 40px 80px);
+  box-shadow: inset 0 0 180px rgba(5, 0, 40, .7); }
+.face.spine { width: 170px; }
+.face.top { height: 170px; }
+.logo { font-weight: 900; font-style: italic; color: var(--yel); letter-spacing: 2px;
+  text-shadow: 0 3px 0 var(--o), 0 6px 0 var(--yel-d), 0 9px 0 #4a1000, 0 0 26px rgba(255, 210, 31, .35); }
+.rainbow { height: 12px; background: linear-gradient(180deg, var(--r) 0 16.6%, var(--o) 16.6% 33.3%, var(--y) 33.3% 50%, var(--g) 50% 66.6%, var(--b) 66.6% 83.3%, var(--v) 83.3%); }
+.strip { position: absolute; left: 0; right: 0; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px;
+  background: linear-gradient(180deg, #2a1f8c, #120a4a); color: var(--text);
+  font-weight: 800; letter-spacing: 3px; font-size: 19px; text-transform: uppercase; }
+.strip.bottom { bottom: 0; font-size: 15px; letter-spacing: 2px; height: 54px; }
+.badge { border: 2px solid var(--yel); color: var(--yel); padding: 3px 12px 1px; border-radius: 3px; font-size: 17px; }
+.panel { background: linear-gradient(180deg, rgba(44, 33, 150, .95), rgba(18, 10, 74, .95)); border: 2px solid var(--line);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .55); }
+
+/* ---- front ---- */
+.front .rb-top { position: absolute; left: 0; right: 0; top: 64px; }
+.front .art { position: absolute; left: 0; top: 76px; width: 900px; height: 563px; }
+.front .rb-art { position: absolute; left: 0; right: 0; top: 639px; }
+.front .tag { position: absolute; left: 0; right: 0; top: 676px; text-align: center; font-size: 50px; line-height: 1; }
+.front .sub { position: absolute; left: 60px; right: 60px; top: 748px; text-align: center; color: var(--dim); font-size: 24px; font-weight: 500; }
+.front .trio { position: absolute; left: 40px; right: 40px; top: 806px; display: flex; justify-content: space-between; }
+.front .who { width: 262px; text-align: center; padding: 12px 10px 12px; border-top: 4px solid var(--c); }
+.front .who img { width: 238px; height: 149px; border: 2px solid #000; margin-bottom: 9px; }
+.front .who b { display: block; font-weight: 900; font-size: 21px; letter-spacing: 1px; color: var(--c); text-transform: uppercase; }
+.front .who span { display: block; font-size: 17px; font-weight: 500; color: var(--dim); margin-top: 2px; }
+.front .comps { position: absolute; left: 0; right: 0; top: 1066px; height: 60px; display: flex; align-items: center; justify-content: center;
+  padding: 0 24px; text-align: center; font-weight: 700; font-size: 15px; letter-spacing: 1.5px; color: var(--dim); text-transform: uppercase; line-height: 1.4; }
+
+/* ---- back ---- */
+.back .rb-top { position: absolute; left: 0; right: 0; top: 0; }
+.back .head { position: absolute; left: 40px; right: 40px; top: 36px; text-align: center; font-size: 44px; line-height: 1.08; }
+.back .blurb { position: absolute; left: 50px; right: 50px; top: 150px; color: var(--text); font-size: 19.5px; line-height: 1.34; text-align: center; font-weight: 500; }
+.back .shots { position: absolute; left: 40px; right: 40px; top: 258px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+.back .shot { padding: 6px 6px 4px; }
+.back .shot img { width: 392px; height: 245px; border: 2px solid #000; }
+.back .shot span { display: block; text-align: center; font-size: 15.5px; font-weight: 700; padding-top: 4px; color: var(--dim); }
+.back .cols { position: absolute; left: 40px; right: 40px; top: 846px; display: flex; gap: 14px; }
+.back .col { flex: 1; padding: 12px 12px 10px; border-top: 4px solid var(--c); }
+.back .col h3 { font-weight: 900; font-size: 20px; letter-spacing: 1.5px; color: var(--c); text-transform: uppercase; }
+.back .col p { font-size: 15px; line-height: 1.26; margin-top: 5px; color: var(--text); font-weight: 500; }
+.back .need { position: absolute; left: 40px; right: 40px; top: 1012px; display: flex; gap: 18px; color: var(--text); font-size: 15.5px; line-height: 1.28; }
+.back .need div { flex: 1; }
+.back .need b { color: var(--yel); letter-spacing: 2px; font-size: 14px; font-weight: 900; display: block; }
+
+/* ---- spine, top ---- */
+.spine .word { position: absolute; left: 50%; top: 50%; width: 900px; margin-left: -450px; text-align: center; transform: translateY(-50%) rotate(90deg); font-size: 60px; white-space: nowrap; margin-top: 70px; }
+.spine .ic { position: absolute; left: 19px; top: 34px; width: 132px; height: 132px; border: 2px solid #000; }
+.spine .rb { position: absolute; left: 0; right: 0; top: 190px; }
+.spine .rb2 { position: absolute; left: 0; right: 0; bottom: 130px; }
+.spine .sys { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font-weight: 800; color: var(--text); letter-spacing: 2px; font-size: 17px; line-height: 1.35; }
+.top .rb { position: absolute; left: 0; right: 0; bottom: 0; }
+.top .word { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-58%); text-align: center; font-size: 54px; line-height: 1; white-space: nowrap; }
+.top .l, .top .r { position: absolute; top: 50%; transform: translateY(-60%); font-weight: 800; color: var(--text); letter-spacing: 2px; font-size: 15px; }
+.top .l { left: 26px; } .top .r { right: 26px; }
+
+body.one { padding: 0; background: none; display: block; }
+body.one .face { display: none; }
+body.front .face.front, body.back .face.back, body.spine .face.spine, body.top .face.top { display: block; }
+</style>
+</head>
+<body>
+
+<div class="face front">
+  <div class="strip" style="top:0"><span class="badge">APPLE IIGS</span><span>IMAGE CONVERTER</span><span class="badge">GS/OS</span></div>
+  <div class="rainbow rb-top"></div>
+  <img class="art px" src="../../docs/images/title.png" alt="">
+  <div class="rainbow rb-art"></div>
+  <div class="tag logo">ANY PICTURE. SUPER HI-RES.</div>
+  <div class="sub">Nearly 70 load formats from fourteen computer types.</div>
+  <div class="trio">
+    <div class="who panel" style="--c: var(--o)"><img class="px" src="../../docs/images/examples/eagle-multipalette.png" alt=""><b>Remap</b><span>A palette for every line</span></div>
+    <div class="who panel" style="--c: var(--g)"><img class="px" src="../../docs/images/examples/butterfly-find-edges.png" alt=""><b>True color</b><span>Emboss, solarize, find edges</span></div>
+    <div class="who panel" style="--c: var(--b)"><img class="px" src="../../docs/images/examples/owl-mono-halftone.png" alt=""><b>Monochrome</b><span>Diffusion, dither, halftone</span></div>
+  </div>
+  <div class="comps">Apple II &middot; Apple IIgs &middot; Atari ST &middot; Amiga &middot; Commodore 64 &middot; Macintosh &middot; PC &middot; Unix<br>Amstrad CPC &middot; Atari 8-bit &middot; MSX &middot; ZX Spectrum &middot; PNG &middot; JPEG &middot; GIF &middot; BMP &middot; TIFF</div>
+  <div class="strip bottom"><span>&copy; 2026 WALTER TENGLER</span><span>65816 ASSEMBLY</span><span>3.5" DISK</span></div>
+</div>
+
+<div class="face back">
+  <div class="rainbow rb-top"></div>
+  <div class="head logo">FROM EVERY SCREEN<br>TO YOUR IIGS</div>
+  <p class="blurb">A successor to SuperConvert, written from scratch in 65816 assembly. Open pictures from the Apple II to today's PNG and JPEG, remap them to Super Hi-Res in 320 or 640 mode or with a palette for every line, and save them in IIgs and modern formats.</p>
+  <div class="shots">
+    <div class="shot panel"><img class="px" src="../../docs/images/remap.png" alt=""><span>Remap: mode, palette, rendering, size</span></div>
+    <div class="shot panel"><img class="px" src="../../docs/images/main.png" alt=""><span>The Load formats and Save formats windows</span></div>
+    <div class="shot panel"><img class="px" src="../../docs/images/examples/eagle-emboss.png" alt=""><span>An eagle at sunset, embossed</span></div>
+    <div class="shot panel"><img class="px" src="../../docs/images/examples/butterfly-640-dither.png" alt=""><span>A butterfly in 640 dither mode</span></div>
+  </div>
+  <div class="cols">
+    <div class="col panel" style="--c: var(--o)"><h3>Load</h3><p>Degas, Neochrome, IFF ILBM, Koala, MacPaint, PICT, PC Paintbrush, PNG, JPEG and more, or whole folders at once.</p></div>
+    <div class="col panel" style="--c: var(--g)"><h3>Remap</h3><p>16 colours in 320, 4 in 640, 640 dither or multipalette; closest match, pattern dither or error diffusion.</p></div>
+    <div class="col panel" style="--c: var(--b)"><h3>Save</h3><p>Apple Preferred, $C1, PaintWorks, Finder icons, a desktop INIT, GIF, PNG, TIFF, BMP and Apple II screens.</p></div>
+  </div>
+  <div class="need">
+    <div><b>ON THE DISK</b>an 800K ProDOS disk: the program, its help text, the title picture and the Finder icon</div>
+    <div><b>ALSO</b>the True color menu, monochrome images, Oscilloscope Art, Examine file and help for every menu item</div>
+    <div><b>YOU NEED</b>an Apple IIgs with GS/OS (tested with System 6.0.4) and memory for your pictures &mdash; or MAME</div>
+  </div>
+  <div class="strip bottom"><span>&copy; 2026 WALTER TENGLER</span><span>WRITTEN IN 65816 ASSEMBLY</span><span>PORTWALLY.COM</span></div>
+</div>
+
+<div class="face spine">
+  <img class="ic px" src="icon.png" alt="">
+  <div class="rainbow rb"></div>
+  <div class="word logo">MEGACONVERTGS</div>
+  <div class="rainbow rb2"></div>
+  <div class="sys">APPLE<br>IIGS</div>
+</div>
+
+<div class="face top">
+  <span class="l">APPLE IIGS</span>
+  <div class="word logo">MEGACONVERTGS</div>
+  <span class="r">GS/OS &middot; 3.5"</span>
+  <div class="rainbow rb"></div>
+</div>
+
+<script>
+var m = location.search.match(/face=(\w+)/);
+if (m) document.body.className = 'one ' + m[1];
+</script>
+</body>
+</html>
