@@ -1,4 +1,4 @@
-![MegaconvertGS title screen](docs/images/title.png)
+![MegaconvertGS title screen](docs/screens/title.png)
 
 # MegaconvertGS
 
@@ -45,7 +45,7 @@ reference of all load and save formats, with colour screenshots.
 
 | | | |
 |---|---|---|
-| ![Load formats and Save formats](docs/images/main.png) | ![The Remap dialog](docs/images/remap.png) | ![The image window](docs/images/image-window.png) |
+| ![Load formats and Save formats](docs/screens/main.png) | ![The Remap dialog](docs/screens/remap.png) | ![The image window](docs/screens/image-window.png) |
 | The Load formats and Save formats windows, with the Macintosh formats | The Remap dialog: mode, palette, rendering and size | A picture in the image window |
 
 ## Examples
@@ -55,11 +55,11 @@ colour picture, then remapped, filtered or made monochrome.
 
 | | | | |
 |---|---|---|---|
-| ![A butterfly, the original](docs/images/examples/butterfly.png) | ![The butterfly in 640 dither mode](docs/images/examples/butterfly-640-dither.png) | ![The butterfly in greys](docs/images/examples/butterfly-greys.png) | ![The butterfly's edges](docs/images/examples/butterfly-find-edges.png) |
+| ![A butterfly, the original](docs/screens/examples/butterfly.png) | ![The butterfly in 640 dither mode](docs/screens/examples/butterfly-640-dither.png) | ![The butterfly in greys](docs/screens/examples/butterfly-greys.png) | ![The butterfly's edges](docs/screens/examples/butterfly-find-edges.png) |
 | The original (320 mode) | Remapped to 640 dither mode | Greys, pattern dither | Find edges |
-| ![An owl, the original](docs/images/examples/owl.png) | ![The owl in black and white, error diffusion](docs/images/examples/owl-mono-diffusion.png) | ![The owl in black and white, halftone](docs/images/examples/owl-mono-halftone.png) | ![The owl in greys, error diffusion](docs/images/examples/owl-greys-diffusion.png) |
+| ![An owl, the original](docs/screens/examples/owl.png) | ![The owl in black and white, error diffusion](docs/screens/examples/owl-mono-diffusion.png) | ![The owl in black and white, halftone](docs/screens/examples/owl-mono-halftone.png) | ![The owl in greys, error diffusion](docs/screens/examples/owl-greys-diffusion.png) |
 | The original | Monochrome, error diffusion | Monochrome, halftone | Greys, error diffusion |
-| ![An eagle at sunset, the original](docs/images/examples/eagle.png) | ![The eagle embossed](docs/images/examples/eagle-emboss.png) | ![The eagle solarized](docs/images/examples/eagle-solarize.png) | ![The eagle in multipalette](docs/images/examples/eagle-multipalette.png) |
+| ![An eagle at sunset, the original](docs/screens/examples/eagle.png) | ![The eagle embossed](docs/screens/examples/eagle-emboss.png) | ![The eagle solarized](docs/screens/examples/eagle-solarize.png) | ![The eagle in multipalette](docs/screens/examples/eagle-multipalette.png) |
 | The original | Emboss | Solarize | Remapped to multipalette |
 
 ## Load formats

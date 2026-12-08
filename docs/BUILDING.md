@@ -22,7 +22,7 @@ Writes into `build/`:
 
 - `MegaconvertGS`: the application (GS/OS type S16)
 - `MCGS.Help`: the help text, from `help/MCGS.Help.txt`
-- `MCGS.Title`: the title picture, from `art/MegaconvertGS_Title.shr` with the credits
+- `MCGS.Title`: the title picture, from `art/title.shr` with the credits
   drawn in by `art/make_title.py`
 
 All three go in one folder on the IIgs. Set `MERLIN32` if the assembler isn't in

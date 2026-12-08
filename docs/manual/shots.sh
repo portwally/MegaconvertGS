@@ -34,7 +34,7 @@ if [ -z "$SKIP_SHOTS" ]; then
     find "$M/golden" -name _FileInformation.txt -delete
     VOL="$(cadius CATALOG "$BOOT" | awk '/^\//{print $1; exit}')"
     cadius ADDFOLDER "$BOOT" "$VOL" "$M/golden/GOLDEN.STANDARD" > /dev/null
-    png "$ROOT/art/MegaconvertGS_Title.shr" TITLE
+    png "$ROOT/art/title.shr" TITLE
 
     # 1. Windows (SHOT) and results ($C1 saves).
     BOOT_DISK="$BOOT" COMMANDS=docs/manual/shots.test RUN_SECONDS=6000 DUMP_EVERY=300 "$RUN" > /dev/null

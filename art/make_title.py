@@ -1,9 +1,9 @@
 # Makes MCGS.Title, the picture MegaconvertGS shows at start-up: the title screen
-# (MegaconvertGS_Title.shr, a $C1 screen in 320 mode) with the credits drawn in the
+# (art/title.shr, a $C1 screen in 320 mode) with the credits drawn in the
 # empty band at the bottom, in a small pixel font so the longer line fits.
 # The band's lines use palettes 14 and 15, which hold only a few dark blues (most
 # entries repeated): their pixels are re-indexed to free entries for the text colours.
-#   python3 art/make_title.py art/MegaconvertGS_Title.shr build/MCGS.Title
+#   python3 art/make_title.py art/title.shr build/MCGS.Title
 import sys
 
 LINES = [("2026 Walter Tengler", 178, 0xDDE),

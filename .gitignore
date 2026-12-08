@@ -9,3 +9,9 @@ __pycache__/
 *.prn
 src/*_Output*.txt
 src/error_output.txt
+.claude/settings.local.json
+# MAME's own folders when it runs from here
+cfg/
+nvram/
+snap/
+*_Output.txt

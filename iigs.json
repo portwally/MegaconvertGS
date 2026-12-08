@@ -1,0 +1,9 @@
+{
+  "name": "MegaconvertGS",
+  "disk": "build/MegaconvertGS.po",
+  "folder": "MegaconvertGS",
+  "homepage": "https://portwally.com/MegaconvertGS/",
+  "manual": "https://portwally.com/MegaconvertGS/MegaconvertGS-Manual.pdf",
+  "saves": ["MCGS.Prefs"],
+  "genre": "Other"
+}
