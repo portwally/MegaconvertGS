@@ -364,7 +364,7 @@ body.append(chapter("saving", "Saving",
 <li><b>Where</b> a smaller picture goes in a larger area.</li>
 <li>Whether to <b>go on</b> when the format can't hold everything the picture has: 640 mode, several color tables, mixed modes, dithering.</li>
 <li>The format's <b>own options</b>: PNG compression and comments, TIFF Save Options, Hex data's layout, a Finder icon's criteria,
-the Apple II saves' dithering and size.</li></ul>
+the Apple II and Print Shop saves' dithering and size.</li></ul>
 <p>With only a true color or monochrome image, a screen image is made first. GIF, PNG, TIFF and BMP are written with square
 pixels, as the picture looks, for today's computers.</p>
 <h2>Which format?</h2>
@@ -376,12 +376,13 @@ pixels, as the picture looks, for today's computers.</p>
 <tr><td>HyperCard IIgs, HyperStudio</td><td>Icon resource.</td></tr>
 <tr><td>The desktop's background</td><td>Desktop background image INIT (copy it to System.Setup).</td></tr>
 <tr><td>Apple IIe, IIc programs</td><td>Apple II HiRes, Double HiRes, LoRes, Double LoRes (plain or packed).</td></tr>
+<tr><td>Print Shop, Print Shop IIgs</td><td>Print Shop B &amp; W graphic (Apple II), Print Shop IIgs color graphic.</td></tr>
 <tr><td>Programmers</td><td>Hex data: the picture as assembler or BASIC data.</td></tr></table>
 {img("SAVEINFO", "Info on format explains each save format before you choose it.")}
 """))
 
 body.append(chapter("apple2", "Apple II pictures",
-  "HiRes, Double HiRes, LoRes and Double LoRes: the Apple IIe and IIc screens, loaded with their colors worked out as a color monitor shows them, and saved back.", f"""
+  "HiRes, Double HiRes, LoRes and Double LoRes: the Apple IIe and IIc screens, loaded with their colors worked out as a color monitor shows them, and saved back. And Print Shop graphics, read and written.", f"""
 <h2>HiRes and Double HiRes</h2>
 <p>A HiRes screen is 8192 bytes, 280 x 192 dots in six colors; Double HiRes is 16384 bytes (the auxiliary memory half first),
 140 x 192 pixels in 16 colors. MegaconvertGS reads them in color or black and white, and also:</p>
@@ -396,6 +397,17 @@ picture pieces.</li></ul>
 <p>The Apple II save formats fit the picture to 280 x 192 (or 40 x 48 and 80 x 48 blocks) and dither it in the Apple II colors.
 Their options choose error diffusion, a pattern or no dithering, and whether the picture fills the screen or keeps its
 proportions. A picture already in Apple II colors keeps them exactly.</p>
+<h2>Print Shop graphics</h2>
+<p>Broderbund's Print Shop keeps its graphics as 88 x 52 dots. MegaconvertGS reads both kinds and saves them too:</p>
+<ul class="plain"><li><b>Print Shop B &amp; W graphic</b>, from the original Print Shop for the Apple II: black and white, 572 or 576
+bytes. Print Shop keeps them on DOS 3.3 disks, so copy them to a ProDOS disk to open them, and back to a DOS 3.3 disk after
+saving (ProDOS type $06, aux type $5800, 576 bytes, as Print Shop writes them).</li>
+<li><b>Print Shop IIgs color graphic</b>: eight colors (white, blue, red, purple, yellow, green, orange and black), ProDOS type
+$F8, aux type $C323, 1716 bytes, as on Print Shop IIgs's own disks. The built-in libraries GRAPHIC.CGT0 to CGT7 open too (their
+first graphic).</li></ul>
+<p>Saving fits the picture to 88 x 52 dots on white paper and dithers it, with the same options as the Apple II saves (in the
+<b>Print Shop save options</b> window): dark places print in black and white, and a color graphic takes the closest of its eight
+colors. A Print Shop graphic you opened saves back unchanged.</p>
 """))
 
 body.append(chapter("babelfish", "Babelfish",

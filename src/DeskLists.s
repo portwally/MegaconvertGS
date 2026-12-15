@@ -281,7 +281,7 @@ FmMems13     =     *
             adrl  FmName13x1
             db    0,0
             dw    54,1,Filt13x1
-NSaves      =     26
+NSaves      =     28
 SaveMems    =     *
             adrl  SvName0
             db    0,0
@@ -361,6 +361,12 @@ SaveMems    =     *
             adrl  SvName25
             db    0,0
             dw    26,1,0
+            adrl  SvName26
+            db    0,0
+            dw    27,1,0
+            adrl  SvName27
+            db    0,0
+            dw    28,1,0
 TyName0     dfb   15
             asc   'Apple II family'
 FmName0x0   dfb   19
@@ -585,6 +591,10 @@ SvName24    dfb   35
             asc   'Apple II Double HiRes color, packed'
 SvName25    dfb   35
             asc   'Apple II Double HiRes b & w, packed'
+SvName26    dfb   24
+            asc   'Print Shop B & W graphic'
+SvName27    dfb   29
+            asc   'Print Shop IIgs color graphic'
 * File filters: types (A, B; $FFFF: a list), aux min, max, EOF min, max.
 Filt0x0     dw    $0806,$0000,$FFFF
             adrl  $1FF8,$2100

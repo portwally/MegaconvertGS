@@ -919,6 +919,19 @@ A2Opts      lda   A2SetOn               ; (a test gave them)
             sta   AoFill+30
             lda   AoV4
             sta   AoKeep+30
+            ldx   #TxAoTitle            ; its title and first size: the Apple II
+            ldy   #21                   ; screen's, or a Print Shop graphic's
+            lda   #TxAoFill
+            sta   AoFillTx
+            lda   A2Kind
+            cmp   #7
+            bcc   :tit
+            ldx   #TxAoTitPS
+            ldy   #23
+            lda   #TxAoFillPS
+            sta   AoFillTx
+:tit        stx   AoTitTx
+            sty   AoTitLn
             pha
             pha
             PushLong 0
@@ -1043,8 +1056,8 @@ AoTitle     dw    9
             adrl  $81000000
             dw    0,$1000
             adrl  0
-            adrl  TxAoTitle
-            dw    21,0
+AoTitTx     adrl  TxAoTitle
+AoTitLn     dw    21,0
 AoDLab      dw    9
             adrl  4
             dw    22,12,32,140
@@ -1091,7 +1104,7 @@ AoFill      dw    8                     ; size: IDs 23-24, family 2
             adrl  $84000000
             dw    2,$1000
             adrl  0
-            adrl  TxAoFill
+AoFillTx    adrl  TxAoFill
             dw    1
 AoKeep      dw    8
             adrl  24
@@ -1122,12 +1135,14 @@ AoOK        dw    9
             db    $0D,$0D
             dw    0,0
 TxAoTitle   asc   'Apple II save options'
+TxAoTitPS   asc   'Print Shop save options'
 TxAoDith    asc   'Dithering:'
 TxAoSize    asc   'Size:'
 TxAoDiff    str   'Error diffusion'
 TxAoPat     str   'Pattern'
 TxAoNone    str   'None'
 TxAoFill    str   'Fill the screen'
+TxAoFillPS  str   'Fill the graphic'
 TxAoKeep    str   'Keep proportions'
 
 *-------------------------------------------------------------

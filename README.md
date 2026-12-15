@@ -36,8 +36,9 @@ reference of all load and save formats, with colour screenshots.
 - **Load & convert:** many files or whole folders at once, loaded one after another, and
   saved automatically if you like.
 - **Save** as Apple Preferred, $C1, PackBytes, PaintWorks, Finder icons, icon resources,
-  a desktop background INIT, hex data, GIF, PNG, TIFF and BMP, and as Apple II HiRes,
-  Double HiRes, LoRes and Double LoRes screens.
+  a desktop background INIT, hex data, GIF, PNG, TIFF and BMP, as Apple II HiRes,
+  Double HiRes, LoRes and Double LoRes screens, and as Print Shop graphics (Apple II
+  black & white and IIgs colour).
 - **Extras:** Oscilloscope Art, Examine file (hex, text and histogram), the System info
   report, font lists and key chart, Preferences, and help for every menu item.
 
@@ -100,7 +101,8 @@ Apple Preferred ($C0/2), uncompressed screen ($C1), PackBytes ($C0/1), PaintWork
 Finder icon (a new file, or added to one), icon resource (★ a new file, or added to one),
 desktop background image INIT, hex data, GIF, PNG (with compression and comment options),
 TIFF (with SuperConvert's TIFF Save Options), ★ BMP, ★ Apple II HiRes and Double HiRes
-(colour or black & white, plain or ★ packed) and ★ Apple II LoRes and Double LoRes. GIF, PNG, TIFF and BMP
+(colour or black & white, plain or ★ packed), ★ Apple II LoRes and Double LoRes and ★ Print Shop
+graphics (Apple II black & white, IIgs colour). GIF, PNG, TIFF and BMP
 are written with square pixels, as the picture looks. The Apple II screens are fitted to
 280 x 192 (Double HiRes: 140 x 192 colour pixels or 560 x 192 dots; LoRes: 40 x 48
 blocks; Double LoRes: 80 x 48) and dithered in the Apple II colours; HiRes colour works
@@ -108,7 +110,11 @@ in dot pairs and picks each byte's colour pair. ★ Apple II save options choose
 dithering (error diffusion, a 4 x 4 pattern, or none) and whether the picture fills the
 screen or keeps its proportions, centred on black. A picture already in Apple II colours
 (Remap's Other palettes have them) keeps them exactly. The packed ones are Apple's own:
-type $08 (FOT), aux type $4000 or $4001, packed with PackBytes. With Babelfish installed,
+type $08 (FOT), aux type $4000 or $4001, packed with PackBytes. Print Shop graphics are
+fitted to 88 x 52 dots on white paper and dithered with the same options: the Apple II
+graphic in black and white (type $06, aux type $5800, 576 bytes, as Print Shop writes it;
+copy it to a DOS 3.3 disk for Print Shop), the IIgs graphic in its eight colours (type
+$F8, aux type $C323, 1716 bytes, as on Print Shop IIgs's own disks). With Babelfish installed,
 its exports write the screen image (PixelMap Export: Apple Preferred, Super Hi-Res,
 MacPaint or Print Shop) or the true colour picture (True Color Export: a raw PPM)
 through Babelfish's Export dialog.

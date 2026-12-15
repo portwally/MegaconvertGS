@@ -34,7 +34,8 @@ svDesk      =     13
 svBMP       =     16                    ; (14, 15: the Babelfish exports, not here)
 svLoRes     =     21                    ; (17-20: Apple II HiRes and Double HiRes;
 svDLoRes    =     22                    ; 21, 22: LoRes and Double LoRes;
-svDHRBWP    =     26                    ; 23-26: HiRes and Double HiRes packed)
+svDHRBWP    =     26                    ; 23-26: HiRes and Double HiRes packed;
+svPSGS      =     28                    ; 27, 28: Print Shop B & W and IIgs color)
 
 * SaveFormat: A = format. Out: carry clear, or carry set and A = error.
 SaveFormat  ent
@@ -47,7 +48,7 @@ SaveFormat  ent
             stz   ohnd+2
             sec
             sbc   #svPW
-            cmp   #svDHRBWP-svPW+1
+            cmp   #svPSGS-svPW+1
             bcs   :bad
             asl
             tax
@@ -63,6 +64,7 @@ SaveFormat  ent
             da    SaveGIF,SavePNG,SaveTIFF,SaveDesk,SaveNone,SaveNone,SaveBMP
             da    SaveHGR,SaveHGRBW,SaveDHR,SaveDHRBW,SaveLoRes,SaveDLoRes
             da    SaveHGRP,SaveHGRBWP,SaveDHRP,SaveDHRBWP
+            da    SavePSBW,SavePSGS
 SaveNone    lda   #errNotImpl
             sec
             rts
@@ -545,6 +547,10 @@ SaveBMP     jsr   Shown
 *   on where its dot shows it (violet, blue: even dots; green, orange: odd).
 *   Double HiRes colour: 140 pixels of 4 dots, the colour's bits from the
 *   top one first.
+* Print Shop graphics are made the same way, 88 x 52 places on white paper:
+*   black & white (Apple II, $06 BIN, A$5800, 576 bytes), a dot printing
+*   where the colour is dark; IIgs color ($F8, A$C323, 1716 bytes), the
+*   closest of its eight colours, in yellow, magenta and cyan planes.
 *-------------------------------------------------------------
 SaveHGR     lda   #0
             bra   SaveA2
@@ -565,6 +571,10 @@ SaveHGRBWP  lda   #$81
 SaveDHRP    lda   #$82
             bra   SaveA2
 SaveDHRBWP  lda   #$83
+            bra   SaveA2
+SavePSBW    lda   #7                    ; (Print Shop: 88 x 52 places, PackPS)
+            bra   SaveA2
+SavePSGS    lda   #8
 SaveA2      tax
             and   #$0080
             sta   A2Pack
@@ -702,7 +712,11 @@ SaveA2      tax
             jsr   Average
 :line       jsr   A2Line
             lda   A2Kind
-            cmp   #4
+            cmp   #7                    ; Print Shop: its rows of 11 bytes
+            bcc   :a2
+            jsr   PackPS
+            bra   :next
+:a2         cmp   #4
             bcc   :hires
             jsr   PackLo
             bra   :next
@@ -715,7 +729,10 @@ SaveA2      tax
             cmp   A2H
             bcs   :done
             jmp   :row
-:done       lda   #$0006
+:done       lda   A2Kind
+            asl
+            tax
+            lda   A2Types,x             ; $06 (BIN), or $F8 for Print Shop IIgs
             sta   otype
             lda   A2Aux
             sta   oaux
@@ -932,7 +949,23 @@ A2Line      lda   A2Kind
             lda   #4
             sta   NC
             bra   :go
-:nh         ldx   #0                    ; Double HiRes: all 16
+:nh         cmp   #8                    ; Print Shop IIgs: its eight colours,
+            bne   :n16                  ; numbers 16-23 of PalR8, PalG8, PalB8
+            ldx   #0
+:psc        txa
+            clc
+            adc   #16
+            sep   #$20
+            mx    %10
+            sta   CandL,x
+            rep   #$20
+            mx    %00
+            inx
+            cpx   #8
+            bcc   :psc
+            stx   NC
+            bra   :go
+:n16        ldx   #0                    ; Double HiRes: all 16
 :all        txa
             sep   #$20
             mx    %10
@@ -1105,7 +1138,16 @@ A2Line      lda   A2Kind
             dex
             dex
             bpl   :bz
-            lda   A2Kind
+            lda   A2Kind                ; Print Shop: its paper, white (light;
+            cmp   #7                    ; colour 16, Print Shop's 0: no ink)
+            bcc   :bk
+            lda   #1
+            ldx   A2Kind
+            cpx   #8
+            bne   :wh
+            lda   #16
+:wh         sta   A2Out
+:bk         lda   A2Kind
             bne   :one
             jmp   :pair
 :one        ldx   A2I
@@ -1517,12 +1559,84 @@ PackLo      lda   A2Y                   ; the text line's offset:
             bcc   :p
             rts
 
+* PackPS: a Print Shop row (Dots: 1 light, 0 dark for black & white; colour
+* numbers 16-23 for the IIgs graphic, Print Shop's own number + 16) into its
+* bits, as Apple.s loads them: 11 bytes a row, the leftmost dot in the top
+* bit, a set bit printing ink. Black & white: a dark place prints. The IIgs
+* graphic: yellow (4), magenta (2) and cyan (1) planes of 572 bytes, one
+* after another, white printing none and black all three.
+PackPS      lda   A2Y                   ; the row's offset: 11 y
+            asl
+            sta   t0
+            asl
+            asl
+            clc
+            adc   t0
+            adc   A2Y
+            sta   A2Off
+            ldx   #0
+:p          lda   Dots,x
+            and   #$00FF
+            ldy   A2Kind
+            cpy   #8
+            beq   :col
+            eor   #1                    ; black & white: dark prints (the first
+            beq   :nx                   ; plane's bit)
+            lda   #4
+            bra   :ink
+:col        sec
+            sbc   #16
+            beq   :nx                   ; (white: no ink)
+:ink        sta   A2V
+            txa                         ; its byte: the row's, + x / 8
+            lsr
+            lsr
+            lsr
+            clc
+            adc   A2Off
+            tay
+            phx
+            txa
+            and   #$0007
+            tax
+            lda   PSBit,x
+            and   #$00FF
+            sta   A2Mask
+            plx
+            lda   #4                    ; each plane in turn: yellow, magenta,
+            sta   A2PB                  ; cyan
+:pl         lda   A2V
+            and   A2PB
+            beq   :np
+            sep   #$20
+            mx    %10
+            lda   [outp],y
+            ora   A2Mask
+            sta   [outp],y
+            rep   #$20
+            mx    %00
+:np         tya
+            clc
+            adc   #572
+            tay
+            lsr   A2PB
+            bne   :pl
+:nx         inx
+            cpx   #88
+            bcc   :p
+            rts
+PSBit       db    $80,$40,$20,$10,$08,$04,$02,$01
+A2PB        dw    0
+
 * A2Fit: the part of the Apple II screen the picture takes: all of it
 * (A2FitK 0), or as large as its proportions let it, centred (1): A2WA x
 * A2HA places from A2X0, A2Y0. A full screen in either IIgs mode fills
 * the Apple II one: the picture's share across is pw / 320 (or 640), down
-* ph / 200; compared as A = 5 pw and B = 8 ph (16 ph in 640 mode). The
-* shorter side: H B / A (or W A / B), rounded, one at least.
+* ph / 200; compared as A = 5 pw and B = 8 ph (16 ph in 640 mode). A
+* Print Shop graphic has its own shape: 88 x 52 places as the loaders show
+* them (in 320 mode), so A = 13 pw and B = 22 ph (44 ph in 640 mode), and
+* such a graphic fills all of it. The shorter side: H B / A (or W A / B),
+* rounded, one at least.
 A2Fit       lda   A2W
             sta   A2WA
             lda   A2H
@@ -1532,7 +1646,23 @@ A2Fit       lda   A2W
             lda   A2FitK
             bne   :keep
             rts
-:keep       lda   pw
+:keep       lda   A2Kind
+            cmp   #7
+            bcc   :scr
+            lda   pw                    ; Print Shop
+            ldx   #13
+            jsr   Mul16
+            lda   MLo
+            sta   FtA
+            lda   ph
+            ldx   #22
+            jsr   Mul16
+            lda   MLo
+            ldx   p640
+            beq   :b
+            asl
+            bra   :b
+:scr        lda   pw
             asl
             asl
             clc
@@ -1653,13 +1783,19 @@ Squares     dw    0,1,4,9,16,25,36,49,64,81,100,121,144,169,196,225
             dw    256,289,324,361,400,441,484,529,576,625,676,729,784,841,900,961
             dw    1024,1089,1156,1225,1296,1369,1444,1521,1600,1681,1764,1849,1936,2025,2116,2209
             dw    2304,2401,2500,2601,2704,2809,2916,3025,3136,3249,3364,3481,3600,3721,3844,3969
-* The Apple II colours' channels, 0-255.
+* The Apple II colours' channels, 0-255; then (16-23) Print Shop IIgs's eight
+* in its own order (yellow 4, magenta 2, cyan 1): white, blue, red, purple,
+* yellow, green, orange, black, as Apple.s shows them (the standard 320 mode
+* colours $FFF, $00F, $D00, $72C, $FF0, $0E0, $F70, $000).
 PalR8       dw    0,221,136,255,0,85,0,255
             dw    0,221,170,255,34,102,0,255
+            dw    255,0,221,119,255,0,255,0
 PalG8       dw    0,0,85,102,119,85,221,255
             dw    0,0,170,153,34,170,255,255
+            dw    255,0,0,34,255,238,119,0
 PalB8       dw    0,51,34,0,0,85,0,0
             dw    153,221,170,136,255,255,153,255
+            dw    255,255,0,204,0,0,0,0
 T17         dw    0,17,34,51,68,85,102,119,136,153,170,187,204,221,238,255
 A2Kc        dw    0
 A2NR        dw    0
@@ -1693,11 +1829,15 @@ A2E1        dw    0
 A2E3        dw    0
 A2E5        dw    0
 A2E7        dw    0
-A2Ws        dw    140,280,140,560,40,0,80
-A2Dots      dw    280,280,560,560,0,0,0
-A2Sizes     dw    8192,8192,16384,16384,1024,0,2048
-A2Hs        dw    192,192,192,192,48,0,48
-A2Auxs      dw    $2000,$2000,$2000,$2000,$0400,0,$0400
+* By kind: HiRes, HiRes b & w, Double HiRes, Double HiRes b & w, LoRes, (none),
+* Double LoRes, Print Shop b & w (Apple II: 572 bytes and 4 spare, as Print
+* Shop writes them, BIN at $5800), Print Shop IIgs color ($F8, aux $C323).
+A2Ws        dw    140,280,140,560,40,0,80,88,88
+A2Dots      dw    280,280,560,560,0,0,0,88,88
+A2Sizes     dw    8192,8192,16384,16384,1024,0,2048,576,1716
+A2Hs        dw    192,192,192,192,48,0,48,52,52
+A2Auxs      dw    $2000,$2000,$2000,$2000,$0400,0,$0400,$5800,$C323
+A2Types     dw    $06,$06,$06,$06,$06,$06,$06,$06,$F8
 A2ToLo      db    0,1,8,9,4,5,12,13,2,3,10,11,6,7,14,15
 A2H         dw    0
 * Pattern dither: each place's offset by its line and place (4 x 4 Bayer

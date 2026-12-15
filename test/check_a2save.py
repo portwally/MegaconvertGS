@@ -12,20 +12,25 @@ PICTURES = [  # tag, file on the test disk, load format id, width, height
     ("LOR", "MCNEWFMT:LORES", "lores", 280, 192),
     ("DLR", "MCNEWFMT:DLORES", "dlores", 280, 192),
     ("PSG", "MCAPPLE:PSGS.GR", "psgs", 88, 52),
+    ("PSB", "MCAPPLE:PSBW.GR", "psbw", 88, 52),
 ]
 # Saved again with the options window's other choices (A2OPT dithering size).
 OPTIONS = [(1, 0), (2, 0), (0, 1), (1, 1)]
 OPT_PICTURES = ["S32", "S64", "PSG"]
-OPT_FORMATS = ["hgr", "hgrbw", "dhr", "dhrbw", "lores"]
-FORMATS = ["hgr", "hgrbw", "dhr", "dhrbw", "lores", "dlores", "hgrp", "hgrbwp", "dhrp", "dhrbwp"]
+OPT_FORMATS = ["hgr", "hgrbw", "dhr", "dhrbw", "lores", "psbw", "psgs"]
+FORMATS = ["hgr", "hgrbw", "dhr", "dhrbw", "lores", "dlores", "hgrp", "hgrbwp", "dhrp", "dhrbwp", "psbw", "psgs"]
 # Apple II files of type $08 (test/make_newfmt.py): each opened by itself must give the
 # picture it was made from, loaded as that format.
 OPENS = [("HGR.PK", "MCAPPLE:HGR.PIC", "hgr"), ("DHR.PK", "MCAPPLE:DHR.PIC", "dhr"),
          ("FOT1", "MCAPPLE:HGR.PIC", "hgr"), ("FOT4", "MCAPPLE:HGR.PIC", "hgrbw"),
          ("FOT2", "MCAPPLE:DHR.PIC", "dhrbw"), ("FOT3", "MCAPPLE:DHRBW.PIC", "dhr")]
+# Print Shop graphics saved here, then opened by themselves (by type and size: B & W 576
+# bytes at $5800, IIgs $F8/$C323): each must give the picture it was saved from.
+REOPEN = [("PSB.PSBW", "MCAPPLE:PSBW.GR", "psbw"), ("PSG.PSGS", "MCAPPLE:PSGS.GR", "psgs")]
 # saved as it was loaded: (tag, format) -> the original file
 SAME = {("DHR", "dhr"): "DHR.PIC", ("DHB", "dhrbw"): "DHRBW.PIC", ("HGB", "hgrbw"): "HGRBW.PIC",
-        ("LOR", "lores"): "../newfmt/LORES", ("DLR", "dlores"): "../newfmt/DLORES"}
+        ("LOR", "lores"): "../newfmt/LORES", ("DLR", "dlores"): "../newfmt/DLORES",
+        ("PSG", "psgs"): "PSGS.GR", ("PSB", "psbw"): "PSBW.GR"}
 if sys.argv[1:] == ["commands"]:
     for tag, disk, fid, w, h in PICTURES:
         print(f"LOAD AS {fid} *:{disk}")
@@ -45,6 +50,11 @@ if sys.argv[1:] == ["commands"]:
         print(f"SAVE C1 *:MCOUT:O{k}A")
         print(f"LOAD *:MCNEWFMT:{name}")
         print(f"SAVE C1 *:MCOUT:O{k}B")
+    for k, (name, orig, fid) in enumerate(REOPEN):
+        print(f"LOAD AS {fid} *:{orig}")
+        print(f"SAVE C1 *:MCOUT:R{k}A")
+        print(f"LOAD *:MCOUT:{name}")
+        print(f"SAVE C1 *:MCOUT:R{k}B")
     print("SHOW")
     sys.exit()
 
@@ -57,7 +67,10 @@ def ours(name):
     return None, ""
 
 A2PAL = [0x000, 0xD03, 0x852, 0xF60, 0x070, 0x555, 0x0D0, 0xFF0,
-         0x009, 0xD0D, 0xAAA, 0xF98, 0x22F, 0x6AF, 0x0F9, 0xFFF]
+         0x009, 0xD0D, 0xAAA, 0xF98, 0x22F, 0x6AF, 0x0F9, 0xFFF,
+         # 16-23: Print Shop IIgs's eight in its own order (yellow 4, magenta 2, cyan 1),
+         # as Apple.s shows them: white, blue, red, purple, yellow, green, orange, black
+         0xFFF, 0x00F, 0xD00, 0x72C, 0xFF0, 0x0E0, 0xF70, 0x000]
 HCAND = [0, 15, 9, 6, 12, 3]
 
 def colours(scr, w, h):
@@ -104,20 +117,23 @@ def model(rows, w, h, fmt, dith=0, fit=0, p640=False):
     16ths, rounded down; dropped at the edges and at black borders), or (1) a 4 x 4 Bayer
     offset ((2n - 15) x 5 a channel, x 80 for black & white), or (2) nothing, and the
     closest it can be."""
-    places = {"hgr": 140, "hgrbw": 280, "dhr": 140, "dhrbw": 560, "lores": 40, "dlores": 80}[fmt]
+    places = {"hgr": 140, "hgrbw": 280, "dhr": 140, "dhrbw": 560, "lores": 40, "dlores": 80,
+              "psbw": 88, "psgs": 88}[fmt]
     lo = fmt.endswith("lores")
-    H = 48 if lo else 192
+    ps = fmt.startswith("ps")                               # Print Shop: 88 x 52 on white paper
+    H = 48 if lo else 52 if ps else 192
     bw = fmt.endswith("bw")
     top = 2550 if bw else 255
     nch = 1 if bw else 3
     Wa, Ha, X0, Y0 = places, H, 0, 0
     if fit:
-        A, B = 5 * w, (16 if p640 else 8) * h
+        A, B = (13 * w, (44 if p640 else 22) * h) if ps else (5 * w, (16 if p640 else 8) * h)
         if B <= A:
             Ha = max((2 * H * B + A) // (2 * A), 1); Y0 = (H - Ha) // 2
         else:
             Wa = max((2 * places * A + B) // (2 * B), 1); X0 = (places - Wa) // 2
-    out = bytearray({"hgr": 8192, "hgrbw": 8192, "dhr": 16384, "dhrbw": 16384, "lores": 1024, "dlores": 2048}[fmt])
+    out = bytearray({"hgr": 8192, "hgrbw": 8192, "dhr": 16384, "dhrbw": 16384, "lores": 1024, "dlores": 2048,
+                     "psbw": 576, "psgs": 1716}[fmt])
     err = [[0] * (places + 2) for _ in range(nch)]          # for this line, at place + 1
     for y in range(H):
         yy = y - Y0
@@ -150,7 +166,8 @@ def model(rows, w, h, fmt, dith=0, fit=0, p640=False):
                 for ch in range(nch):
                     nxt[ch][i + 1] = 0
                     carry[ch] = 0
-                if bw: dots.append(0)
+                if ps: dots.append(1 if bw else 16)         # (Print Shop: white, no ink)
+                elif bw: dots.append(0)
                 elif lo: dots.append(0)
                 elif fmt == "hgr": dots += [0, 0]
                 else: dots += [0, 0, 0, 0]
@@ -165,10 +182,11 @@ def model(rows, w, h, fmt, dith=0, fit=0, p640=False):
                 p = [2550 if on else 0]
                 dots.append(1 if on else 0)
             else:
-                cands = [0, 15, dotcol[2 * i], dotcol[2 * i + 1]] if fmt == "hgr" else list(range(16))
+                cands = ([0, 15, dotcol[2 * i], dotcol[2 * i + 1]] if fmt == "hgr" else
+                         list(range(16, 24)) if ps else list(range(16)))
                 k = near(v, cands)
                 p = comps(A2PAL[cands[k]])
-                if lo:
+                if lo or ps:
                     dots.append(cands[k])
                 elif fmt == "hgr":
                     dots += [(0, 0), (1, 1), (1, 0), (0, 1)][k]
@@ -188,6 +206,14 @@ def model(rows, w, h, fmt, dith=0, fit=0, p640=False):
             nxt[ch][0] = 0
             nxt[ch][places + 1] = 0
         err = nxt
+        if ps:                                              # Print Shop: 11 bytes a row, top bit first
+            for i, d in enumerate(dots):
+                at, bit = y * 11 + (i >> 3), 0x80 >> (i & 7)
+                ink = (4 if d == 0 else 0) if bw else d - 16
+                for plane, b in enumerate((4, 2, 1)):        # yellow, magenta, cyan planes
+                    if ink & b:
+                        out[plane * 572 + at] |= bit
+            continue
         if lo:                                              # the text page: LoRes colour numbers
             for i, n in enumerate(dots):
                 c = TOLO[n]
@@ -252,13 +278,18 @@ for tag, disk, fid, w, h in PICTURES:
             ok = False
             diff = [i for i in range(len(want)) if i >= len(got) or got[i] != want[i]]
             res_ += f" ({len(got)} bytes, {len(diff)} differ, first at {diff[0] if diff else '-'})"
-        want_aux = "060400" if fmt.endswith("lores") else ("084000" if fmt.startswith("hgr") else "084001") if packed else "062000"
+        want_aux = ("060400" if fmt.endswith("lores") else "065800" if fmt == "psbw" else "F8C323" if fmt == "psgs" else
+                    ("084000" if fmt.startswith("hgr") else "084001") if packed else "062000")
         if not typ.upper().startswith(want_aux):
             res_ += f" (type {typ}, not ${want_aux[:2]}/${want_aux[2:]})"; ok = False
         extra = ""
         if (tag, fmt) in SAME:
             orig = open(os.path.normpath(os.path.join(root, "build", "fixtures", "apple", SAME[(tag, fmt)])), "rb").read()
-            same = visible(orig, len(want)) == visible(got, len(want))
+            if fmt.startswith("ps"):                        # (the picture's bytes; 4 spare after B & W)
+                n = 572 if fmt == "psbw" else 1716
+                same = orig[:n] == got[:n] and len(got) == len(want)
+            else:
+                same = visible(orig, len(want)) == visible(got, len(want))
             extra = "  saved as loaded" if same else "  NOT as loaded"
             ok &= same
         print(f"{name:12} {typ:10} {res_}{extra}")
@@ -283,5 +314,12 @@ for k, (name, orig, fid) in enumerate(OPENS):
     good = a is not None and a == b
     ok &= good
     print(f"{name:12} opened by itself {'as ' + fid + ' OK' if good else 'DIFFERENT'}  ({how})")
+for k, (name, orig, fid) in enumerate(REOPEN):
+    a, _ = ours(f"R{k}A")
+    b, _ = ours(f"R{k}B")
+    how = next((l.split(": ", 1)[1] for l in log if l.startswith(f"LOAD *:MCOUT:{name}:")), "?")
+    good = a is not None and a == b
+    ok &= good
+    print(f"{name:12} saved, opened by itself {'as ' + fid + ' OK' if good else 'DIFFERENT'}  ({how})")
 print("all OK" if ok else "FAILED")
 sys.exit(0 if ok else 1)

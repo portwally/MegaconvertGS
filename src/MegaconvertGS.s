@@ -2749,7 +2749,7 @@ IdO50   asc   'tiff',00
 * Save formats, by number: short names for the test commands.
 SaveIds     da    0,IdC1,IdAPF,IdPacked,IdPW,SiIcon,SiIconAdd,SiRIcon,SiRIconAdd,SiHex,IdGIF,IdPNG,IdO50
             da    SiDesk,IdBFTrue,IdBFPix,IdBMP,IdHGR,IdHGRBW,IdDHR,IdDHRBW,IdLoRes,IdDLoRes
-            da    SiHGRP,SiHGRBWP,SiDHRP,SiDHRBWP
+            da    SiHGRP,SiHGRBWP,SiDHRP,SiDHRBWP,IdPSBW,IdPSGS
 SiHGRP      asc   'hgrp',00
 SiHGRBWP    asc   'hgrbwp',00
 SiDHRP      asc   'dhrp',00

@@ -79,7 +79,8 @@ EXTRA_SAVES = [(7, "Icon resource (new file)"), (16, "BMP (Windows bitmap)"), (1
                (18, "Apple II HiRes black & white"), (19, "Apple II Double HiRes color"),
                (20, "Apple II Double HiRes b & w"), (21, "Apple II LoRes"), (22, "Apple II Double LoRes"),
                (23, "Apple II HiRes color, packed"), (24, "Apple II HiRes b & w, packed"),
-               (25, "Apple II Double HiRes color, packed"), (26, "Apple II Double HiRes b & w, packed")]
+               (25, "Apple II Double HiRes color, packed"), (26, "Apple II Double HiRes b & w, packed"),
+               (27, "Print Shop B & W graphic"), (28, "Print Shop IIgs color graphic")]
 
 types = DATA["computerTypes"]
 assert [t["name"] for t in types] == [n for n, _ in TYPES], "computer types differ"

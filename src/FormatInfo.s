@@ -111,7 +111,7 @@ FiPICT      asc   '93/QuickDraw picture (PICT): the Macintosh',27,'s picture for
 SaveInfo    da    0,FiSvC1,FiSvAPF,FiSvPack,FiSvPW,FiSvIcon,FiSvIconAdd,FiSvRIcon
             da    FiSvRIcAdd,FiSvHex,FiSvGIF,FiSvPNG,FiSvTIFF,FiSvDesk,FiSvBabelTC
             da    FiSvBabelPM,FiSvBMP,FiSvHGR,FiSvHGRBW,FiSvDHR,FiSvDHRBW,FiSvLoRes,FiSvDLoRes
-            da    FiSvHGRP,FiSvHGRBWP,FiSvDHRP,FiSvDHRBWP
+            da    FiSvHGRP,FiSvHGRBWP,FiSvDHRP,FiSvDHRBWP,FiSvPSBW,FiSvPSGS
 
 * Load formats
 
@@ -187,7 +187,7 @@ FiDHRBW     asc   '93/Double HiRes black & white: the Apple II double high resol
             asc   00
 
 FiPSBW      asc   '93/Print Shop graphic: a graphic from Broderbund',27,'s original Print Shop '
-            asc   'for the Apple II, 88 x 52 dots in black and white, 572 bytes. Print Shop keeps '
+            asc   'for the Apple II, 88 x 52 dots in black and white, 572 or 576 bytes. Print Shop keeps '
             asc   'them on DOS 3.3 disks, so copy them to ProDOS first.',0D,'Loaded as 88 x 52 in '
             asc   '320 mode./^#0',00
 
@@ -533,6 +533,18 @@ FiSvDHRP    asc   '93/Double HiRes color, packed: the double high resolution scr
 FiSvDHRBWP  asc   '93/Double HiRes black & white, packed: the double high resolution screen packed '
             asc   'with PackBytes, the auxiliary half first, ProDOS type $08 (FOT), aux type $4001.'
             asc   0D,'The picture is made as for Double HiRes black & white, then packed./^#0',00
+
+FiSvPSBW    asc   '93/Print Shop graphic: a black & white graphic for Broderbund',27,'s original '
+            asc   'Print Shop for the Apple II, ProDOS type $06 (BIN), aux type $5800, 576 bytes: '
+            asc   '88 x 52 dots.',0D,'The picture is fitted to the graphic and dithered; dark '
+            asc   'places print. Copy it to a DOS 3.3 disk for Print Shop. Print Shop save options '
+            asc   'choose the dithering and the size./^#0',00
+
+FiSvPSGS    asc   '93/Print Shop IIgs color graphic: a graphic for Broderbund',27,'s Print Shop '
+            asc   'IIgs, ProDOS type $F8, aux type $C323, 1716 bytes: 88 x 52 dots in 8 colors '
+            asc   '(white, blue, red, purple, yellow, green, orange and black).',0D,'The picture is '
+            asc   'fitted to the graphic and dithered in these colors. Print Shop save options '
+            asc   'choose the dithering and the size./^#0',00
 
 FiSvBabelPM asc   '93/Babelfish PixelMap Export: the screen picture written through Babelfish, '
             asc   'Seven Hills Software',27,'s file translator system, in a format its '

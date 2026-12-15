@@ -335,8 +335,9 @@ Detect      stz   DGAuto
             rts
 
 FotFmt      dw    fmtHGRBW,fmtHGR,fmtDHRBW,fmtDHR   ; (the mode's 4 kinds)
+* (Print Shop B & W: 572 bytes, or 576 as Print Shop itself and Save write them)
 SizeLo      dw    8184,16376,572,1716,38400
-SizeHi      dw    8192,16384,572,1716,38400
+SizeHi      dw    8192,16384,576,1716,38400
 SizeFmt     dw    fmtHGR,fmtDHR,fmtPSBW,fmtPSGS,fmt3200
 
 * IsAPP: carry clear if the file is a ".3201" picture ("APP", 0, tables, packed pixels).
