@@ -1558,6 +1558,34 @@ GetLT       phy
             cmp   #0
             rts
 
+* LoadedLT: the line tables a loader just made (ltNew: a "3200 color"
+* picture) kept, else none. Keeps A, X, Y and p0.
+LoadedLT    pha
+            jsr   GetLT
+            cmp   #ltNew
+            bne   :clear
+            phy
+            lda   p0+2
+            pha
+            lda   p0
+            pha
+            lda   ScreenP
+            sta   p0
+            lda   ScreenP+2
+            sta   p0+2
+            ldy   #ltFlag
+            lda   #ltOffset
+            sta   [p0],y
+            pla
+            sta   p0
+            pla
+            sta   p0+2
+            ply
+            pla
+            rts
+:clear      pla
+            jmp   ClearLT
+
 * ClearLT: the screen picture without line tables (a new one, not made
 * with a palette for every line). Keeps A, X, Y and p0.
 ClearLT     pha
@@ -2153,7 +2181,7 @@ LoadPath    lda   ForceFmt              ; (through Babelfish)
             jmp   LoadMono
 :screen     lda   #1
             sta   HaveScreen
-            jsr   ClearLT               ; (a remap makes them again)
+            jsr   LoadedLT              ; (a remap makes them again)
             lda   IsTrue                ; true colour: show it fitted to the screen
             beq   :screenSize
             lda   #1

@@ -4,8 +4,9 @@
 # bmp2dhr), bmp2dhr's picture pieces (.DHR, .DHM masks) and .A2FM names, and a 320 x 200
 # PPM, which is a ComputerEyes file's size. Each is compared with the plain file of the
 # same picture loaded as before (test/make_a2more.py makes them from the apple suite's).
-# Also Apple Preferred pictures larger than a screen or with MULTIPAL (3200 colors), as
-# true colour pictures compared with what GS Remap reads. And type $08 files that are not
+# Also Apple Preferred pictures larger than a screen, as true colour pictures, and one
+# with MULTIPAL (3200 colors), as a screen with a palette for every line, compared with
+# what GS Remap reads. And type $08 files that are not
 # a whole screen (Formats.s FotPacked, FotShort): PackBytes with aux type $0000, or saved short.
 cd "$(dirname "$0")/.."
 [ -f build/fixtures/S320.c1 ] || ./test/fixtures.sh > /dev/null

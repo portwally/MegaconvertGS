@@ -134,6 +134,7 @@ palOffset           =     $7E00
 ltFlag              =     $8000              ; past the colour tables: where the line
 ltOffset            =     $8002              ;   tables are (a palette for every line:
 picSize             =     $9902              ;   200 of them, here), or 0 (ScreenP's size)
+ltNew               =     ltOffset+1         ; (a loader's: line tables just loaded)
 screenSize          =     $8000
 
 * Picture formats, as reported by DecodeFile

@@ -60,12 +60,27 @@ report("... padded with zeros", same("SH.C", "SHR.C"))
 report("Double HiRes saved short (16000 bytes): Double HiRes", loaded("LOAD *:MCA2MORE:SHORT.DHR", 11))
 report("... padded with zeros", same("SHD.C", "SHDR.C"))
 fixdir = os.path.join(root, "build", "fixtures", "a2more")
-for name, size, what in (("TALL", "$0140 $0104", "Apple Preferred 320 x 260"), ("WIDE", "$02BC $00D2", "Apple Preferred 700 x 210, 640 mode"),
-                         ("M3200", "$0140 $00C8", "Apple Preferred with MULTIPAL (3200 colors)")):
+for name, size, what in (("TALL", "$0140 $0104", "Apple Preferred 320 x 260"), ("WIDE", "$02BC $00D2", "Apple Preferred 700 x 210, 640 mode")):
     a = answer(f"LOAD *:MCA2MORE:{name}.APF")
     report(f"{what}: a true colour picture, whole", None if f"size {size}" in a else a)
     want = open(os.path.join(fixdir, name + ".EXP"), "rb").read()
     got = out.get(name + ".R")
     report("... each line in its own colours, as GS Remap reads it",
            None if got == want else "missing" if got is None else f"{sum(got[i:i+3] != want[i:i+3] for i in range(0, len(want), 3))} pixels differ")
+# A screen size one with MULTIPAL: a screen with a palette for every line (saved as
+# "3200 color", each table last colour first), View full screen showing them all.
+report("Apple Preferred with MULTIPAL (3200 colors): a screen", loaded("LOAD *:MCA2MORE:M3200.APF", 2))
+want = open(os.path.join(fixdir, "M3200.EXP"), "rb").read()
+got = out.get("M3200.3")
+if got is None or len(got) < 38400: problem = "no 3200 file saved"
+else:
+    n = 0
+    for y in range(200):
+        t = [int.from_bytes(got[32000 + y * 32 + (15 - c) * 2:32002 + y * 32 + (15 - c) * 2], "little") for c in range(16)]
+        for x in range(320):
+            c = t[got[y * 160 + x // 2] >> (0 if x & 1 else 4) & 15]
+            if want[(y * 320 + x) * 3:(y * 320 + x) * 3 + 3] != bytes(((c >> 8 & 15) * 17, (c >> 4 & 15) * 17, (c & 15) * 17)): n += 1
+    problem = f"{n} pixels differ" if n else None
+report("... every line's palette, as GS Remap reads it", problem)
+report("... View full screen with every line's palette", None if answer("VIEW3200 10").startswith("ok, late $0000") else answer("VIEW3200 10"))
 sys.exit(0 if ok else 1)

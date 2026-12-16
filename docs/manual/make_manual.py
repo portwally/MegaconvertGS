@@ -257,12 +257,13 @@ MegaconvertGS changes each of the 16 palettes the IIgs holds just before the nex
 {grid([("MURDER", "View full screen: the picture as the IIgs shows it."), ("TIGER", "A 320 mode picture with 16 palettes."), ("BEAUTY", "A 640 mode picture.")])}
 <h2>Pictures from the IIgs</h2>
 <p>Super Hi-Res pictures load as they are, in every variety the IIgs knew: plain and packed screens, PaintWorks,
-Apple Preferred, DreamGrafix, "3200 color" pictures with a palette for every line. An Apple Preferred picture larger
-than the screen, or with 3200 colors, is read whole as a true color picture and fitted to the screen.</p>
+Apple Preferred, DreamGrafix, "3200 color" pictures with a palette for every line. Those with 3200 colors ("3200 color"
+pictures, DreamGrafix and Apple Preferred ones with a palette for every line) keep all 200 palettes, which View full screen
+shows; an Apple Preferred picture larger than the screen is read whole as a true color picture and fitted to the screen.</p>
 {grid([("BLOOM", "PaintWorks."), ("NEKO", "Apple Preferred, 640 mode."), ("TURRICAN", "Apple Preferred, 352 x 256, fitted."),
-       ("TREK", "Apple Preferred with 3200 colors, 800 x 600, fitted."), ("SUNSET", "Apple Preferred with 3200 colors."), ("FOOT", "A Brooks \"3200 color\" picture.")])}
+       ("TREK", "Apple Preferred with 3200 colors, 800 x 600, fitted."), ("SUNSET", "Apple Preferred with 3200 colors, 318 x 480, fitted."), ("FOOT", "A Brooks \"3200 color\" picture, every line's palette.")])}
 <h2>Loading a photograph</h2>
-<p>Pictures with more colors or pixels than the screen holds &mdash; PNG, JPEG, GIF, BMP, TIFF, "3200 color" pictures, Amiga
+<p>Pictures with more colors or pixels than the screen holds &mdash; PNG, JPEG, GIF, BMP, TIFF, Amiga
 24-bit IFF and many more &mdash; become a <b>true color image</b>: red, green and blue for every pixel. MegaconvertGS then
 fits it to the screen at once, so there is always something to see, and opens the Remap dialog.</p>
 {img("WIN2", "A 3200 color photograph loaded as a true color image, fitted to the screen.")}

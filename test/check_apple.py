@@ -1,6 +1,8 @@
 # Checks the Apple II and IIgs files MegaconvertGS loaded in the emulator (test/apple.sh)
 # against GS Remap: screens byte for byte (pixels, line modes, the colour tables in use),
-# true colour pictures pixel for pixel, plus their remap, and what Open recognised by itself.
+# "3200 color" pictures (screens with a palette for every line, saved as "3200 color")
+# and true colour pictures pixel for pixel, the latter's remap too, and what Open
+# recognised by itself.
 # GS Remap's command-line tool has no Apple II character set, so text screens are drawn
 # here with the same glyphs (src/Glyphs.s) the way GS Remap draws them.
 import os, sys, subprocess, re
@@ -13,7 +15,8 @@ res = os.path.join(root, "build", "test", "results")
 work = os.path.join(root, "build", "test", "expected")
 os.makedirs(work, exist_ok=True)
 sc4 = os.environ.get("SC4", os.path.expanduser("~/Documents/GS Remap/.build/release/sc4"))
-TRUE = {"tscan", "drm3200", "ast", "ceyes", "3200", "3200c"}
+TRUE = {"tscan", "ast", "ceyes"}
+LINES = {"drm3200", "3200", "3200c"}       # screens with a palette for every line
 CODES = {"hgr": 9, "hgrbw": 10, "dhr": 11, "dhrbw": 12, "psbw": 13, "psgs": 14, "cgt": 15, "icon": 16,
          "tscan": 17, "tdm40": 18, "tdm80": 19, "drm": 20, "drm3200": 21, "ast": 22, "ceyes": 23,
          "3200": 24, "3200c": 25, "pwgold": 26}
@@ -100,7 +103,23 @@ for line in open(os.path.join(root, "build", "fixtures", "apple.list")):
     m = re.search(r"ticks \$([0-9A-F]+)", entry)
     if m: notes = f"  {int(m.group(1), 16) / 60:5.1f} s"
     src = os.path.join(fix, name)
-    if fmt in TRUE:
+    if fmt in LINES:
+        ref = os.path.join(work, name + ".rgb")
+        subprocess.run([sc4, "load", src, ref, fmt], check=True, capture_output=True)
+        want = open(ref, "rb").read()
+        got = result(name + ".3")
+        if got is None or len(got) < 38400: problems.append("no 3200 file saved")
+        elif len(want) != 320 * 200 * 3: problems.append(f"GS Remap's is not 320 x 200 ({len(want)} bytes)")
+        else:
+            n = 0
+            for y in range(200):
+                t = [int.from_bytes(got[32000 + y * 32 + (15 - c) * 2:32002 + y * 32 + (15 - c) * 2], "little") for c in range(16)]
+                for x in range(320):
+                    c = t[got[y * 160 + x // 2] >> (0 if x & 1 else 4) & 15]
+                    if want[(y * 320 + x) * 3:(y * 320 + x) * 3 + 3] != bytes(((c >> 8 & 15) * 17, (c >> 4 & 15) * 17, (c & 15) * 17)): n += 1
+            if n: problems.append(f"{n} pixels differ")
+            notes += "  (every line's palette)"
+    elif fmt in TRUE:
         ref = os.path.join(work, name + ".png")
         subprocess.run([sc4, "load", src, ref, fmt], check=True, capture_output=True)
         w, h, want = read_png(ref)

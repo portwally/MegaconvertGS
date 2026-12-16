@@ -1900,108 +1900,86 @@ Load3200    lda   flen+2
 :err        rts
 
 * To3200: pixels at q1 (32000 bytes) and tables at q2 (200 x 16 colours,
-* each stored last colour first) become a true colour picture.
-To3200      pei   q1+2                  ; (making the picture uses q1)
-            pei   q1
-            pei   q2+2
-            pei   q2
-            lda   #320
-            ldx   #200
-            stz   ttall
-            jsl   NewTrueL
-            ply
-            sty   q2
-            ply
-            sty   q2+2
-            ply
-            sty   q1
-            ply
-            sty   q1+2
-            bcc   :rows
-            rts
-:rows       stz   RowY
-:row        ldy   #30                   ; this line's colours as R, G, B
-            ldx   #0
+* each stored last colour first) become the screen picture with a palette
+* for every line, as a remap with one makes it: the SCBs number the lines
+* 0-15 in turn, the 16 colour tables are the first 16 lines', and the line
+* tables (ltOffset) every line's, marked as just loaded (ltNew: the load
+* keeps them).
+To3200      ldy   #0                    ; pixels
+:pix        lda   [q1],y
+            sta   [scrp],y
+            iny
+            iny
+            cpy   #32000
+            bcc   :pix
+            ldx   #0                    ; SCBs: line mod 16, 320 mode
+:scb        txa
+            and   #$000F
+            sep   #$20
+            mx    %10
+            sta   [scrp],y
+            rep   #$20
+            mx    %00
+            iny
+            inx
+            cpx   #200
+            bcc   :scb
+            lda   #0
+:spare      sta   [scrp],y
+            iny
+            iny
+            cpy   #palOffset
+            bcc   :spare
+            stz   u0                    ; the line tables, colour 0 first
+            ldx   #ltOffset
+:table      ldy   #30
 :entry      lda   [q2],y
-            sta   t1
-            xba
-            and   #$000F
-            jsr   Times17
-            sta   LineR,x
-            lda   t1
-            lsr
-            lsr
-            lsr
-            lsr
-            and   #$000F
-            jsr   Times17
-            sta   LineG,x
-            lda   t1
-            and   #$000F
-            jsr   Times17
-            sta   LineB,x
+            and   #$0FFF
+            phy
+            txy
+            sta   [scrp],y
+            ply
             inx
             inx
             dey
             dey
             bpl   :entry
-            lda   RowY
-            jsr   TrueRow
-            ldy   #0
-            stz   u0
-:byte       phy
-            ldy   u0
-            lda   [q1],y
-            ply
-            pha
-            lsr
-            lsr
-            lsr
-            lsr
-            and   #$000F
-            jsr   :put
-            pla
-            and   #$000F
-            jsr   :put
-            inc   u0
-            lda   u0
-            cmp   #160
-            bcc   :byte
-            lda   q1
-            clc
-            adc   #160
-            sta   q1
-            bcc   :q2
-            inc   q1+2
-:q2         lda   q2
+            lda   q2
             clc
             adc   #32
             sta   q2
-            bcc   :next
+            bcc   :q2
             inc   q2+2
-:next       inc   RowY
-            lda   RowY
+:q2         inc   u0
+            lda   u0
             cmp   #200
-            bcs   :jx5
-            jmp   :row
-:jx5
+            bcc   :table
+            ldx   #0                    ; the first 16 as the colour tables
+:first      txa
             clc
-            rts
-:put        asl
-            tax
-            lda   LineR,x
-            sep   #$20
-            mx    %10
-            sta   [q0],y
-            iny
-            lda   LineG,x
-            sta   [q0],y
-            iny
-            lda   LineB,x
-            sta   [q0],y
-            iny
-            rep   #$20
-            mx    %00
+            adc   #ltOffset
+            tay
+            lda   [scrp],y
+            pha
+            txa
+            clc
+            adc   #palOffset
+            tay
+            pla
+            sta   [scrp],y
+            inx
+            inx
+            cpx   #512
+            bcc   :first
+            ldy   #ltFlag
+            lda   #ltNew
+            sta   [scrp],y
+            lda   #320
+            sta   pw
+            lda   #200
+            sta   ph
+            stz   p640
+            clc
             rts
 
 * Compressed: ".3201" (APP, tables, PackBytes pixels), or SuperConvert's

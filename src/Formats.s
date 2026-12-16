@@ -1296,7 +1296,10 @@ ParseMain   clc                         ; p2 = block contents
 :line       lda   LineNo
             cmp   NumLines
             bcc   :more
-            clc
+            lda   ApfLT
+            beq   :lines1
+            jsr   ApfMulti
+:lines1     clc
             rts
 :more       lda   Dir                   ; directory entry: packed size, mode
             sta   p0
@@ -1342,7 +1345,7 @@ ParseMain   clc                         ; p2 = block contents
 :skip       lda   PackedLen
             jsr   AddP2
             inc   LineNo
-            bra   :line
+            jmp   :line
 
 * ApfBig: an Apple Preferred picture larger than the screen (wider than 320
 * pixels in 320 mode or 640 in 640 mode, or taller than 200 lines), or with
@@ -1351,12 +1354,25 @@ ParseMain   clc                         ; p2 = block contents
 * GS Remap reads it (PaintWorks Gold's 640 mode files stay screens).
 *   out: carry set and A = error if it can't be made
 ApfBig      stz   ApfTrueOn
+            stz   ApfLT
             lda   Force640
             bne   :screen
             lda   MPalN                 ; a table for every line?
             beq   :size
             cmp   NumLines
+            bcc   :size
+            lda   NumLines              ; one that fits the screen in 320 mode:
+            cmp   #201                  ; a screen with them (ApfMulti)
             bcs   :true
+            lda   MasterMode
+            and   #$0080
+            bne   :true
+            lda   PixPerLine
+            cmp   #321
+            bcs   :true
+            inc   ApfLT
+            clc
+            rts
 :size       lda   NumLines
             cmp   #201
             bcs   :true
@@ -1401,6 +1417,96 @@ ApfBig      stz   ApfTrueOn
             inc   ApfTrueOn
             clc
 :err        rts
+
+* ApfMulti: a screen size Apple Preferred picture in 320 mode with a
+* MULTIPAL block (a colour table for every line) gets them as a remap with
+* a palette for every line makes them: the SCBs number the lines 0-15 in
+* turn, the 16 colour tables are the first 16 lines', and (more than 16
+* lines) the line tables every line's, marked as just loaded (ltNew).
+ApfMulti    lda   ScreenP
+            sta   p0
+            lda   ScreenP+2
+            sta   p0+2
+            lda   MPalAt
+            sta   q1
+            lda   MPalAt+2
+            sta   q1+2
+            stz   LineNo
+:line       lda   LineNo                ; SCB: line mod 16, 320 mode (the
+            clc                         ; picture's: its lines' modes left out,
+            adc   #scbOffset            ; as GS Remap reads it)
+            tay
+            lda   LineNo
+            and   #$000F
+            sep   #$20
+            mx    %10
+            sta   [p0],y
+            rep   #$20
+            mx    %00
+            lda   LineNo                ; its table: X = line tables + line x 32
+            asl
+            asl
+            asl
+            asl
+            asl
+            clc
+            adc   #ltOffset
+            tax
+            ldy   #0
+:entry      lda   [q1],y
+            and   #$0FFF
+            phy
+            txy
+            sta   [p0],y
+            ply
+            inx
+            inx
+            iny
+            iny
+            cpy   #32
+            bcc   :entry
+            lda   q1
+            clc
+            adc   #32
+            sta   q1
+            bcc   :q1
+            inc   q1+2
+:q1         inc   LineNo
+            lda   LineNo
+            cmp   NumLines
+            bcc   :line
+            ldx   #0                    ; the first 16 (as many as there are)
+:first      txa                         ; as the colour tables
+            lsr
+            lsr
+            lsr
+            lsr
+            lsr
+            cmp   NumLines
+            bcs   :flag
+            txa
+            clc
+            adc   #ltOffset
+            tay
+            lda   [p0],y
+            pha
+            txa
+            clc
+            adc   #palOffset
+            tay
+            pla
+            sta   [p0],y
+            inx
+            inx
+            cpx   #512
+            bcc   :first
+:flag       lda   NumLines              ; line tables if more than 16
+            cmp   #17
+            bcc   :few
+            ldy   #ltFlag
+            lda   #ltNew
+            sta   [p0],y
+:few        rts
 
 * ApfTrueLine: LineBuf (line LineNo, mode LineMode) into the true colour
 * picture's next row: its colours from MULTIPAL's table for the line, else
@@ -1571,6 +1677,7 @@ ApfBase     db    8,12,0,4
 ApfLUT      ds    50
 ApfRow      adrl  0
 ApfTrueOn   dw    0
+ApfLT       dw    0                     ; a screen with a table for every line
 MainAt      adrl  0
 MPalAt      adrl  0
 MPalN       dw    0
