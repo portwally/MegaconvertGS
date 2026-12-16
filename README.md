@@ -44,10 +44,14 @@ reference of all load and save formats, with colour screenshots.
 
 ## Screenshots
 
-| | | |
-|---|---|---|
-| ![Load formats and Save formats](docs/screens/main.png) | ![The Remap dialog](docs/screens/remap.png) | ![The image window](docs/screens/image-window.png) |
-| The Load formats and Save formats windows, with the Macintosh formats | The Remap dialog: mode, palette, rendering and size | A picture in the image window |
+| | |
+|---|---|
+| ![Load formats and Save formats](docs/screens/main.png) | ![The Remap dialog](docs/screens/remap.png) |
+| The Load formats and Save formats windows, with the Macintosh formats | The Remap dialog: mode, palette, rendering and size |
+| ![The image window](docs/screens/image-window.png) | ![The macaw remapped, on the full screen](docs/screens/remapped.png) |
+| A picture in the image window, drawn in the desktop's colors | The result on the full screen: 320 mode, calculated palette |
+
+Macaw photo by Kaitlin Dowis on Unsplash.
 
 ## Examples
 

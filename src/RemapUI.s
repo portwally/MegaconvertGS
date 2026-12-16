@@ -709,7 +709,14 @@ DrawStats   PushLong StatRect
             ldx   #StatX
             ldy   #StatY1
             jmp   TextAt
-:have       lda   #TxDistinct
+:have       pha                         ; where the label ends, and a gap
+            PushLong TxDistinct
+            Tool  _CStringWidth
+            pla
+            clc
+            adc   #StatX+4
+            sta   StatMinX
+            lda   #TxDistinct
             ldx   #StatX
             ldy   #StatY1
             jsr   TextAt
@@ -720,7 +727,10 @@ DrawStats   PushLong StatRect
             eor   #$FFFF
             sec
             adc   #StatNumR
-            tax
+            cmp   StatMinX              ; a long number starts after the label
+            bcs   :numX                 ; instead of over its colon
+            lda   StatMinX
+:numX       tax
             ldy   #StatY1
             jsr   DrawSize
             lda   #TxDistrib
@@ -1241,6 +1251,7 @@ TxQuick     asc   'Quick remap',00
 TxNormal    asc   'Normal remap',00
 TxCounting  asc   'Counting colors...',00
 TxDistinct  asc   'Distinct colors used:',00
+StatMinX    dw    0                     ; DrawStats: the number's leftmost place
 TxDistrib   asc   'Distribution:',00
 TxFull      asc   'full color',00
 TxGreys     asc   'grayscale',00
