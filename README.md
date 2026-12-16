@@ -55,17 +55,20 @@ Macaw photo by Kaitlin Dowis on Unsplash.
 
 ## Examples
 
-Super Hi-Res pictures put through MegaconvertGS in the emulator: each converted to a true
-colour picture, then remapped, filtered or made monochrome.
+Photos put through MegaconvertGS 1.6.1 in the emulator: each scaled to 320 x 200, then
+remapped, filtered or made monochrome. `docs/screens/make_examples.sh` makes them, from
+any photos.
 
 | | | | |
 |---|---|---|---|
-| ![A butterfly, the original](docs/screens/examples/butterfly.png) | ![The butterfly in 640 dither mode](docs/screens/examples/butterfly-640-dither.png) | ![The butterfly in greys](docs/screens/examples/butterfly-greys.png) | ![The butterfly's edges](docs/screens/examples/butterfly-find-edges.png) |
-| The original (320 mode) | Remapped to 640 dither mode | Greys, pattern dither | Find edges |
-| ![An owl, the original](docs/screens/examples/owl.png) | ![The owl in black and white, error diffusion](docs/screens/examples/owl-mono-diffusion.png) | ![The owl in black and white, halftone](docs/screens/examples/owl-mono-halftone.png) | ![The owl in greys, error diffusion](docs/screens/examples/owl-greys-diffusion.png) |
-| The original | Monochrome, error diffusion | Monochrome, halftone | Greys, error diffusion |
-| ![An eagle at sunset, the original](docs/screens/examples/eagle.png) | ![The eagle embossed](docs/screens/examples/eagle-emboss.png) | ![The eagle solarized](docs/screens/examples/eagle-solarize.png) | ![The eagle in multipalette](docs/screens/examples/eagle-multipalette.png) |
-| The original | Emboss | Solarize | Remapped to multipalette |
+| ![A macaw, the original photo](docs/screens/examples/macaw.png) | ![The macaw in 320 mode](docs/screens/examples/macaw-320.png) | ![The macaw in 640 dither mode](docs/screens/examples/macaw-640-dither.png) | ![The macaw in multipalette](docs/screens/examples/macaw-multipalette.png) |
+| The original photo | Remapped to 320 mode | Remapped to 640 dither mode | Remapped to multipalette |
+| ![Nyhavn harbour, the original photo](docs/screens/examples/harbour.png) | ![Nyhavn in greys, error diffusion](docs/screens/examples/harbour-greys-diffusion.png) | ![Nyhavn in black and white, error diffusion](docs/screens/examples/harbour-mono-diffusion.png) | ![Nyhavn in black and white, halftone](docs/screens/examples/harbour-halftone.png) |
+| The original photo | Greys, error diffusion | Monochrome, error diffusion | Monochrome, halftone |
+| ![Houses on Burano, the original photo](docs/screens/examples/burano.png) | ![Burano embossed](docs/screens/examples/burano-emboss.png) | ![Burano's edges](docs/screens/examples/burano-find-edges.png) | ![Burano solarized](docs/screens/examples/burano-solarize.png) |
+| The original photo | Emboss | Find edges | Solarize |
+
+Photos from Unsplash: macaw by Kaitlin Dowis, Nyhavn by LePei Visual, Burano by Katy Cao.
 
 ## Load formats
 

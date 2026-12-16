@@ -39,6 +39,16 @@ Makes `build/MegaconvertGS.po`, an 800K ProDOS disk with the three files and the
 types, and the Finder icon in an Icons folder (`art/make_icon.py` draws it and writes
 `build/icon-preview.png`; needs Cadius). Run `./build.sh` first.
 
+## Make the example pictures
+
+`docs/screens/make_examples.sh name=photo.png ...` puts each photo through MegaconvertGS in
+MAME (headless): scaled to 320 x 200, remapped to 320, 640, 640 dither and multipalette mode,
+to greys with pattern dither and error diffusion, through the Emboss, Find edges and Solarize
+filters, and made monochrome with halftone and error diffusion. It writes the PNG files to
+`build/examples/` (the README shows twelve of them, in `docs/screens/examples/`; the
+homepage's "Try a conversion" all of them). It needs GS Remap's `sc4` (`SC4`), ffmpeg, and
+`./build.sh` run first.
+
 ## Run it in MAME
 
 ```bash
