@@ -39,5 +39,7 @@ PY
 "$SC4" remap "$F/scene.bmp" "$F/S640.apf" --mode 640d --palette calc > /dev/null
 "$SC4" remap "$F/scene.bmp" "$F/S640.c1" --mode 640d --palette calc > /dev/null
 "$SC4" remap "$F/scene.bmp" "$F/SMULTI.c1" --mode multi > /dev/null    # (16 palettes: save.sh)
+# Random pixels (save.sh: LZW fills its table of 4096 codes several times).
+python3 -c "import random; r = random.Random(7); open('$F/SNOISE.c1', 'wb').write(bytes(r.randrange(256) for _ in range(32000)) + bytes(256) + bytes(range(0, 32)) + bytes(480))"
 "$SC4" remap "$F/scene.bmp" "$F/S320.png" > /dev/null
 ls -la "$F" | awk 'NR>1{print $5, $9}'
