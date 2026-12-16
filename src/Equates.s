@@ -131,6 +131,9 @@ attrFile            =     $C008
 * Layout of a one-screen picture ($C1 file layout)
 scbOffset           =     $7D00
 palOffset           =     $7E00
+ltFlag              =     $8000              ; past the colour tables: where the line
+ltOffset            =     $8002              ;   tables are (a palette for every line:
+picSize             =     $9902              ;   200 of them, here), or 0 (ScreenP's size)
 screenSize          =     $8000
 
 * Picture formats, as reported by DecodeFile
@@ -242,6 +245,7 @@ errOnePal           =     $FFF1              ;   one palette
 errScreen           =     $FFF0              ;   at most one screen
 errPCX256           =     $FFEF              ;   PCX: 256 colours at most
 err320Any           =     $FFEE              ;   320 mode, one screen at most (any palettes)
+errLines16          =     $FFED              ;   a palette for every line: the format holds 16
 errFont             =     $FF03              ; Font key chart: a damaged font
 
 * Direct page (the application's own)

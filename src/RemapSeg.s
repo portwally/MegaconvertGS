@@ -35,6 +35,11 @@ RemapRun    ent
             phb
             phk
             plb
+            pha                         ; (the line tables: gone, unless a
+            ldy   #ltFlag               ; palette for every line is made)
+            lda   #0
+            sta   [scrp],y
+            pla
             cmp   #2
             bne   :notQuick
             jsr   Quick
@@ -110,7 +115,7 @@ RemapSet    ent
 
 * GetProto: Proto (with flags) and ProtoN for the mode and palette choice.
 * MPTech: the multipalette technique (0 standard, 1 max 8, 2 optimized,
-* 3 zones, 4 zones max 8).
+* 3 zones, 4 zones max 8, 5 a palette for every line).
 GetProto    stz   MPTech
             lda   OMode
             cmp   #3
@@ -119,9 +124,9 @@ GetProto    stz   MPTech
             cmp   #3                    ; picks a technique
             bne   :mp
             lda   OOther+6
-            cmp   #4
+            cmp   #5
             bcc   :tech
-            lda   #3
+            lda   #4
 :tech       inc
             sta   MPTech
 :mp         lda   #CalcProtos

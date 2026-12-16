@@ -1382,7 +1382,11 @@ GreyOf      lda   PixX
 *-------------------------------------------------------------
 * Multipalette: a palette for each group of lines (up to 16, or 8)
 *-------------------------------------------------------------
-Multi       lda   #16                   ; how many palettes
+Multi       lda   MPTech                ; a palette for every line?
+            cmp   #5
+            bne   :groups
+            jmp   PerLine
+:groups     lda   #16                   ; how many palettes
             ldx   MPTech
             cpx   #1
             beq   :eight
@@ -1561,6 +1565,102 @@ Multi       lda   #16                   ; how many palettes
             lda   MPOwn
             cmp   MPCount
             bcc   :tab
+            rts
+
+* PerLine: "3200 colors" (MPTech 5; not in the original), as GS Remap's
+* remapPerLine: every line's palette calculated from its own colours (each
+* kept, with its flags, in the picture's line tables, ltOffset + line x 32),
+* then each line rendered with its palette as a multipalette run of one line.
+* The SCBs number the lines 0-15 in turn, and the 16 colour tables are the
+* first 16 lines'; the line tables, masked to 12 bits, give every line's.
+PerLine     stz   PLine                 ; (HistLines, RenderLines: RowY theirs)
+:calc       lda   PLine                  ; Owner[y] = y, so HistLines takes the line
+            sta   MPOwn
+            sta   LineA
+            asl
+            tax
+            lda   PLine
+            sta   Owner,x
+            inc
+            sta   LineB
+            jsr   HistLines
+            jsr   CalcPalette
+            jsr   :at                   ; PalOut to the line's table
+            ldx   #0
+:keep       lda   PalOut,x
+            sta   [scrp],y
+            iny
+            iny
+            inx
+            inx
+            cpx   #32
+            bcc   :keep
+            inc   PLine
+            lda   PLine
+            cmp   ROutH
+            bcc   :calc
+            jsr   FreshCache
+            stz   PLine
+:line       jsr   :at                   ; PalOut = the line's table
+            ldx   #0
+:use        lda   [scrp],y
+            sta   PalOut,x
+            iny
+            iny
+            inx
+            inx
+            cpx   #32
+            bcc   :use
+            lda   PLine
+            sta   LineA
+            inc
+            sta   LineB
+            jsr   RenderLines
+            lda   PLine                  ; its SCB: the line number mod 16
+            clc
+            adc   #scbOffset
+            tay
+            lda   PLine
+            and   #$000F
+            sep   #$20
+            mx    %10
+            sta   [scrp],y
+            rep   #$20
+            mx    %00
+            lda   PLine                  ; the first 16: the colour tables too
+            cmp   #16
+            bcs   :mask
+            tax
+            jsr   PutTable
+:mask       jsr   :at                   ; the line's table: 12-bit colours
+            ldx   #16
+:m          lda   [scrp],y
+            and   #$0FFF
+            sta   [scrp],y
+            iny
+            iny
+            dex
+            bne   :m
+            inc   PLine
+            lda   PLine
+            cmp   ROutH
+            bcc   :line
+            lda   ROutH                 ; the picture has line tables (16 lines
+            cmp   #17                   ; or fewer: its SCBs pick them, as GS
+            bcc   :few                  ; Remap's)
+            ldy   #ltFlag
+            lda   #ltOffset
+            sta   [scrp],y
+:few        rts
+:at         lda   PLine                  ; Y = the line's table
+            asl
+            asl
+            asl
+            asl
+            asl
+            clc
+            adc   #ltOffset
+            tay
             rts
 
 * LineCost: palette MPOwn's cost for the line (LineC): its pixels'
@@ -1956,7 +2056,7 @@ GreyProtos  dw    $000,$111,$222,$333,$444,$555,$666,$777
 
 * The other palettes of each mode.
 OtherSets   da    Other320,Other640,Other640D,0
-OtherCount  dw    6,4,3,4
+OtherCount  dw    6,4,3,5
 Other320    dw    $0000,$8777,$8841,$872C,$800F,$8080,$8F70,$8D00
             dw    $8FA9,$8FF0,$80E0,$84DF,$8DAF,$878F,$8CCC,$0FFF
             dw    $0000,$0D03,$0852,$0F60,$0070,$0555,$00D0,$0FF0
@@ -1994,6 +2094,7 @@ PalR        ds    32
 PalG        ds    32
 PalB        ds    32
 MPTech      dw    0
+PLine       dw    0                     ; PerLine: the line
 NatW        dw    0
 NatH        dw    0
 WantW       dw    0

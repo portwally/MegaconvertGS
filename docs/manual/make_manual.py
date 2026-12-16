@@ -301,8 +301,14 @@ body.append(chapter("remap", "Remapping true color pictures",
 <tr><td>320 mode</td><td>320 x 200</td><td>16 colors from 4096, one palette for the whole picture.</td></tr>
 <tr><td>640 mode</td><td>640 x 200</td><td>4 colors (pure), the desktop's mode.</td></tr>
 <tr><td>640 dither mode</td><td>640 x 200</td><td>4 colors in each column of four, which the eye mixes into more.</td></tr>
-<tr><td>Multipalette</td><td>320 x 200</td><td>A palette of 16 for every line: the most colors the IIgs shows without special tricks.</td></tr></table>
+<tr><td>Multipalette</td><td>320 x 200</td><td>Up to 16 palettes of 16, each line using one: the most colors the IIgs shows without special tricks.</td></tr></table>
 {grid([("R320D", "320 mode, error diffusion."), ("R640D", "640 mode, error diffusion."), ("R640X", "640 dither mode, pattern dither."), ("RMULTI", "Multipalette, error diffusion.")], 2)}
+<p>In multipalette mode, <b>Other&hellip;</b> picks how the palettes are shared out: the standard way, no more than 8
+palettes, optimized palettes, zone division, or <b>A palette for every line (3200 colors)</b>, which is not in the
+original. That one calculates a palette of 16 for each of the 200 lines, up to 3200 colors. The screen shows 16
+palettes at a time, so the image window and the full screen view show the picture with the first 16 lines' palettes.
+Save it as "3200 color", DreamGrafix or Apple Preferred, which keep every line's palette; formats with 16 palettes
+or fewer refuse it. Remapping a photo this way takes about 90 seconds on a standard IIgs.</p>
 <h2>The palette</h2>
 <p><b>Calculated</b> finds the best colors for this picture. <b>Default</b> uses the IIgs's standard colors, <b>Greys</b> sixteen
 greys. <b>Stored</b> uses the colors kept with Screen &gt; Store palette, and <b>Other&hellip;</b> takes them from another picture

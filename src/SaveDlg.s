@@ -392,9 +392,24 @@ MakeCanvas  lda   #160
             adc   #256
 :pal        sta   cpal
             clc
-            adc   #512
+            adc   #514                  ; (the word after the tables: where the
+            sta   CvSize                ; line tables are, or 0)
+            stz   CvL32                 ; a palette for every line: each canvas
+            ldy   #ltFlag               ; line's table after that word
+            lda   [scrp],y
+            beq   :sized
+            lda   CvSize
+            sta   CvL32
+            lda   CLines
+            asl
+            asl
+            asl
+            asl
+            asl
+            clc
+            adc   CvSize
             sta   CvSize
-            pha                         ; the block
+:sized      pha                         ; the block
             pha
             pea   0
             lda   CvSize
@@ -450,7 +465,10 @@ MakeCanvas  lda   #160
             clc
             adc   SLines
             dec
-:scb        clc
+:scb        pha
+            jsr   CopyLT                ; (its colour table, if lines have them)
+            pla
+            clc
             adc   #scbOffset
             tay
             lda   [scrp],y
@@ -481,8 +499,46 @@ MakeCanvas  lda   #160
             inx
             cpy   #palOffset+512
             bcc   :t
+            txy                         ; then where the line tables are
+            lda   CvL32
+            sta   [cp0],y
             clc
             rts
+
+* CopyLT: with line tables (CvL32), canvas line CR's table: screen line A's.
+CopyLT      ldx   CvL32
+            beq   :none
+            asl
+            asl
+            asl
+            asl
+            asl
+            clc
+            adc   #ltOffset
+            sta   CW
+            lda   CR
+            asl
+            asl
+            asl
+            asl
+            asl
+            clc
+            adc   CvL32
+            tax
+            ldy   CW
+:c          lda   [scrp],y
+            phy
+            txy
+            sta   [cp0],y
+            ply
+            iny
+            iny
+            inx
+            inx
+            txa
+            and   #$001F
+            bne   :c
+:none       rts
 
 * Bytes: canvas line CR from screen line SRow: byte j is the screen's
 * byte SLeft + HOff + j while that is within the original, else 0.
@@ -1113,6 +1169,7 @@ VOff        dw    0
 CanvH       adrl  0
 CanvP       adrl  0
 CvSize       dw    0
+CvL32       dw    0
 CR          dw    0
 SR          dw    0
 SRow        dw    0

@@ -543,8 +543,8 @@ Fatal       Tool  _SysBeep              ; tools could not start: just quit
             brk   $00
 
 * AllocBuffers: the picture and the copy of the desktop screen.
-AllocBuffers lda  #screenSize
-            sta   n0
+AllocBuffers lda  #picSize              ; (the screen, a "3200 colors" picture's
+            sta   n0                    ; line tables and their flag)
             stz   n0+2
             jsr   NewBuffer
             bcs   :err
@@ -552,6 +552,11 @@ AllocBuffers lda  #screenSize
             sta   ScreenP
             lda   p0+2
             sta   ScreenP+2
+            ldy   #ltFlag               ; (no line tables yet)
+            lda   #0
+            sta   [p0],y
+            lda   #screenSize
+            sta   n0
             jsr   NewBuffer
             bcs   :err
             lda   p0
@@ -1236,6 +1241,7 @@ AfterMonoOut cmp  #0
             sta   Pic640
             lda   #1
             sta   HaveScreen
+            jsr   ClearLT
             jsl   DeskSelClear          ; (a new image: no selection)
             rts
 :true       lda   #2
@@ -1344,7 +1350,15 @@ BabelKind   lda   ForceFmt
 * true colour image: made from the screen image if there is none.
 *   out: carry clear, or carry set and A = error (errCancel: cancelled)
 BabelExport stx   BFQuiet
-            ldx   #2
+            cmp   #15                   ; PixelMap: 16 colour tables at most
+            bne   :pm
+            jsr   GetLT
+            beq   :pmOK
+            lda   #errLines16
+            sec
+            rts
+:pmOK       lda   #15
+:pm         ldx   #2
             cmp   #15
             beq   :kind
             jsr   MakeTrue
@@ -1520,6 +1534,52 @@ RunRemap    pha
             jsl   DeskSelClear
             clc
 :err        rts
+
+* GetLT: A = where the screen picture's line tables are (a palette for
+* every line), or 0 (with Z). Keeps X, Y and p0.
+GetLT       phy
+            lda   p0+2
+            pha
+            lda   p0
+            pha
+            lda   ScreenP
+            sta   p0
+            lda   ScreenP+2
+            sta   p0+2
+            ldy   #ltFlag
+            lda   [p0],y
+            tay
+            pla
+            sta   p0
+            pla
+            sta   p0+2
+            tya
+            ply
+            cmp   #0
+            rts
+
+* ClearLT: the screen picture without line tables (a new one, not made
+* with a palette for every line). Keeps A, X, Y and p0.
+ClearLT     pha
+            phy
+            lda   p0+2
+            pha
+            lda   p0
+            pha
+            lda   ScreenP
+            sta   p0
+            lda   ScreenP+2
+            sta   p0+2
+            ldy   #ltFlag
+            lda   #0
+            sta   [p0],y
+            pla
+            sta   p0
+            pla
+            sta   p0+2
+            ply
+            pla
+            rts
 
 * SourceTrue: the true colour picture to remap: the one loaded, or else
 * the screen picture made into one (and kept, for remapping again).
@@ -2093,6 +2153,7 @@ LoadPath    lda   ForceFmt              ; (through Babelfish)
             jmp   LoadMono
 :screen     lda   #1
             sta   HaveScreen
+            jsr   ClearLT               ; (a remap makes them again)
             lda   IsTrue                ; true colour: show it fitted to the screen
             beq   :screenSize
             lda   #1
@@ -2378,6 +2439,17 @@ SavePath    pha                         ; (the picture to save, as chosen)
             pla
             cmp   #fmtAPF
             beq   :apf
+            pha                         ; $C1, PackBytes: 16 colour tables
+            ldy   #palOffset+512
+            lda   [scrp],y
+            tax
+            pla
+            cpx   #0
+            beq   :c1
+            lda   #errLines16
+            sec
+            rts
+:c1         cmp   #fmtAPF
             cmp   #fmtPacked
             beq   :packed
             jsr   BuildC1
@@ -2760,16 +2832,18 @@ TxtProblem  asc   '52/The file could not be read or saved (error ',00
 TxtProblemEnd asc ')./^#0',00
 ErrCodes    dw    errNotPicture,errUnsupported,errTooBig,errCorrupt,$0201
             dw    errPW640,errIcon640,errIconBig,errIconRes,errNotImpl,errCopy,errFont,errNoBabel
-            dw    errNeed320,errNeed640,errOnePal,errScreen,errPCX256,err320Any,0
+            dw    errNeed320,errNeed640,errOnePal,errScreen,errPCX256,err320Any,errLines16,0
 ErrTexts    da    MsgNotPic,MsgUnsup,MsgBig,MsgCorrupt,MsgMemory
             da    MsgPW640,MsgIcon640,MsgIconBig,MsgIconRes,MsgNotImpl,MsgCopy,MsgFont,MsgNoBabel
-            da    MsgNeed320,MsgNeed640,MsgOnePal,MsgScreen,MsgPCX256,Msg320Any
+            da    MsgNeed320,MsgNeed640,MsgOnePal,MsgScreen,MsgPCX256,Msg320Any,MsgLines16
 MsgNeed320  asc   '52/This format holds a 320 mode screen with one palette, at most 320 x 200. '
             asc   'Remap the picture to 320 mode first./^#0',00
 MsgNeed640  asc   '52/This format holds a 640 mode screen with one palette of 4 colors (640 mode, '
             asc   'not 640 dither mode), at most 640 x 200. Remap the picture to 640 mode first./^#0',00
 MsgOnePal   asc   '52/This format holds a picture with one palette of 16 colors, and this one uses '
             asc   'several. Remap it with one palette first./^#0',00
+MsgLines16  asc   '52/This picture has a palette for every line, and this format holds 16. Save it '
+            asc   'as $C0,2 Apple Preferred, which keeps them all./^#0',00
 Msg320Any   asc   '52/This format holds a 320 mode picture, at most 320 x 200. Remap the picture '
             asc   'to 320 mode first./^#0',00
 MsgScreen   asc   '52/This format holds at most one screen (320 or 640 x 200)./^#0',00

@@ -22,7 +22,8 @@ reference of all load and save formats, with colour screenshots.
 - **Nearly 70 load formats** from fourteen computer types, chosen in the Load formats window or
   recognised by File > Open from the file's type, size or contents.
 - **Remap** true colour pictures to the screen: 320 x 200 in 16 colours, 640 x 200 in 4,
-  640 dither mode, or multipalette (a palette for each line); a calculated, default,
+  640 dither mode, or multipalette (up to 16 palettes, or a palette for every line: 3200
+  colours, saved as "3200 color", DreamGrafix or Apple Preferred); a calculated, default,
   grey, stored or other palette; closest match, pattern dither or error diffusion; any
   size in scale steps, with Quick remap for a preview.
 - **The True color menu:** histogram equalization, median, sigma, emboss, blur, sharpen,

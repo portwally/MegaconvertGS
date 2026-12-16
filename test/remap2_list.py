@@ -39,6 +39,9 @@ RUNS = [  # name, source, mode, palette, algorithm, h, v, other
     ("R34", "BIG", 0, 0, 1, 0, 0, 0), ("R35", "BIG", 0, 0, 1, 3, 3, 0), ("R36", "BIG", 0, 0, 1, 4, 4, 0),
     ("R37", "PHO", 0, 0, 1, F, F, 0), ("R38", "PHO", 2, 0, 1, F, F, 0), ("R39", "PHO", 3, 0, 1, F, F, 0),
     ("R40", "PHO", 1, 2, 2, F, F, 0),
+    # A palette for every line (3200 colors; saved as a "3200 color" file): pattern dither,
+    # closest match, smaller than a screen
+    ("L01", "PHO", 3, 3, 1, F, F, 4), ("L02", "RGB", 3, 3, 0, F, F, 4), ("L03", "BIG", 3, 3, 1, 19, 9, 4),
     # Quick remap
     ("Q01", "RGB", "q", 0, 0, 0, 0, 0), ("Q02", "BIG", "q", 0, 0, 0, 0, 0), ("Q03", "S64", "q", 0, 0, 0, 0, 0),
 ]
@@ -58,5 +61,6 @@ if __name__ == "__main__" and sys.argv[1:] == ["commands"]:
             print("REMAP QUICK")
         else:
             print("REMAP WITH " + " ".join(str(o) for o in opts))
-        print(f"SAVE C1 *:MCOUT:{name}.C")
+        lines = opts[0] == 3 and opts[1] == 3 and opts[5] == 4
+        print(f"SAVE {'AS 3200' if lines else 'C1'} *:MCOUT:{name}.C")
     print("SHOW")

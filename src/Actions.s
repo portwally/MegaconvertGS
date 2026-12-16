@@ -184,6 +184,7 @@ CropScr     lda   dselr+2               ; whole bytes (4 columns each)
             lda   t3
             cmp   #200
             bcc   :s
+            jsr   CropLT                ; (and the lines' own tables)
             lda   CBytes                ; the new size, in pixels
             asl
             ldx   Pic640
@@ -197,6 +198,45 @@ CropScr     lda   dselr+2               ; whole bytes (4 columns each)
             lda   #1
             sta   ShowType
             jmp   PictureMenus
+
+* CropLT: a picture with a palette for every line: the kept lines' tables
+* moved up with them (p0 = ScreenP).
+CropLT      ldy   #ltFlag
+            lda   [p0],y
+            beq   :none
+            stz   t3
+:l          lda   t3
+            cmp   CLines
+            bcs   :none
+            clc
+            adc   dselr
+            jsr   :at
+            sta   t1
+            lda   t3
+            jsr   :at
+            sta   t2
+            ldx   #16
+:w          ldy   t1
+            lda   [p0],y
+            ldy   t2
+            sta   [p0],y
+            inc   t1
+            inc   t1
+            inc   t2
+            inc   t2
+            dex
+            bne   :w
+            inc   t3
+            bra   :l
+:none       rts
+:at         asl
+            asl
+            asl
+            asl
+            asl
+            clc
+            adc   #ltOffset
+            rts
 
 * Times160: A x 160.
 Times160    asl

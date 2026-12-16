@@ -2086,7 +2086,18 @@ BuildAPF    lda   SvLines               ; room: the header, the directory,
             sta   t0
 :size       lda   t0
             sta   APFRoom
-            jsr   NewOut
+            lda   SvLines               ; and room for a MULTIPAL block: its
+            asl                         ; header and a table a line
+            asl
+            asl
+            asl
+            asl
+            clc
+            adc   #16
+            adc   t0
+            bcc   :all
+            lda   #$FFF0
+:all        jsr   NewOut
             bcc   :room
             rts
 :room       lda   OutP
@@ -2196,7 +2207,14 @@ BuildAPF    lda   SvLines               ; room: the header, the directory,
             ldy   #2
             lda   #0
             sta   [p1],y
-            lda   OutP
+            lda   cpal                  ; a palette for every line: MULTIPAL
+            clc                         ; after it
+            adc   #512
+            tay
+            lda   [p0],y
+            beq   :main
+            jsr   MultiPal
+:main       lda   OutP
             sta   WData
             lda   OutP+2
             sta   WData+2
@@ -2210,6 +2228,76 @@ BuildAPF    lda   SvLines               ; room: the header, the directory,
             stz   WAux+2
             clc
 :err        rts
+
+* MultiPal: a MULTIPAL block (its length, "MULTIPAL", how many tables, then
+* the tables: one a line) at OutP + OutUsed, from the line tables at A in
+* the picture (p0). GS Remap writes and reads the same.
+MultiPal    sta   MPFrom
+            lda   OutP
+            clc
+            adc   OutUsed
+            sta   p1
+            lda   OutP+2
+            adc   #0
+            sta   p1+2
+            lda   SvLines               ; the block's length
+            asl
+            asl
+            asl
+            asl
+            asl
+            sta   MPBytes
+            clc
+            adc   #15
+            sta   [p1]
+            clc
+            adc   OutUsed
+            sta   OutUsed
+            ldy   #2
+            lda   #0
+            sta   [p1],y
+            ldx   #0                    ; the name, its length first
+:name       lda   MPName,x
+            phx
+            pha
+            txa
+            clc
+            adc   #4
+            tay
+            pla
+            sta   [p1],y
+            plx
+            inx
+            inx
+            cpx   #10
+            bcc   :name
+            ldy   #13                   ; how many tables (over the name's end)
+            lda   SvLines
+            sta   [p1],y
+            ldx   #0                    ; the tables
+:t          txa
+            clc
+            adc   MPFrom
+            tay
+            lda   [p0],y
+            pha
+            txa
+            clc
+            adc   #15
+            tay
+            pla
+            sta   [p1],y
+            inx
+            inx
+            cpx   MPBytes
+            bcc   :t
+            rts
+
+MPFrom      dw    0
+MPBytes     dw    0
+MPName      db    8
+            asc   'MULTIPAL'
+            db    0
 
 * TimesStrM: A x the saved picture's bytes a line (cstr: 160 or 320).
 TimesStrM   asl

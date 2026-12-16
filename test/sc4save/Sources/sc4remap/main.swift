@@ -7,7 +7,7 @@ import SCCore
 // to one screen as MegaconvertGS keeps it. mode 0-3; palette 0 calculated, 1 default,
 // 2 greys, 3 other, 4 the picture's current; algorithm 0 closest, 1 pattern, 2 error
 // diffusion; steps 0-22 (14 is 1:1), 255: fitted to the screen; other: which other palette
-// (multipalette: technique). Mode q: Quick remap (the other numbers are ignored).
+// (multipalette: technique; 4, a palette for every line, writes a "3200 color" file). Mode q: Quick remap (the other numbers are ignored).
 // The picture's current palette is the screen's own for a screen picture; a true colour
 // picture is first remapped as MegaconvertGS's Open remaps it (320 mode, calculated,
 // pattern dither, fitted), and that screen's palette is the current one.
@@ -116,7 +116,9 @@ do {
         options.multipalette = MultipaletteOption(rawValue: other + 1) ?? .standard
     }
     let screen = Remapper.remap(source, options: options)
-    try Data(SHRFormats.saveScreen(screen)).write(to: URL(fileURLWithPath: a[3]))
+    // A palette for every line: a "3200 color" file ($C1 holds 16 palettes).
+    let file = screen.palettes.count > 16 ? try SHRFormats.save3200(screen) : try SHRFormats.saveScreen(screen)
+    try Data(file).write(to: URL(fileURLWithPath: a[3]))
     print("\(screen.width)x\(screen.height) \(screen.is640 ? "640" : "320") mode, \(screen.palettes.count) palettes")
 } catch {
     fail("\(error)")

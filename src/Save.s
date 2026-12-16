@@ -48,6 +48,7 @@ SaveFormat  ent
             stz   outl+2
             stz   ohnd
             stz   ohnd+2
+            jsr   GetL32                ; (a palette for every line?)
             cmp   #svMore
             bcc   :here
             jsl   MoreSave
@@ -136,14 +137,8 @@ Colour      sta   t2
             lda   [scrp],y
             and   #$00FF
             sta   t1
-            and   #$000F                ; the table
-            asl
-            asl
-            asl
-            asl
-            asl
-            clc
-            adc   cpal
+            lda   PY
+            jsr   LineTab               ; the table
             sta   t3
             lda   t1
             and   #$0080
@@ -169,6 +164,47 @@ Colour      sta   t2
             and   #$0FFF
             rts
 
+* LineTab: A = a line. Out: A = where its colour table is: its own (L32 +
+* line x 32) in a picture with a palette for every line, else the one its
+* SCB names (cpal + table x 32). Keeps X.
+LineTab     ldy   L32
+            beq   :scb
+            asl
+            asl
+            asl
+            asl
+            asl
+            clc
+            adc   L32
+            rts
+:scb        clc
+            adc   cscb
+            tay
+            lda   [scrp],y
+            and   #$000F
+            asl
+            asl
+            asl
+            asl
+            asl
+            clc
+            adc   cpal
+            rts
+
+* GetL32: L32 = where the picture's line tables are (a palette for every
+* line), from the word after its 16 colour tables; 0: none. Keeps A.
+GetL32      pha
+            lda   cpal
+            clc
+            adc   #512
+            tay
+            lda   [scrp],y
+            sta   L32
+            pla
+            rts
+
+L32         dw    0
+
 Off640      db    8,12,0,4
 PalEnd      dw    0
 
@@ -182,14 +218,8 @@ RowCols     lda   PY
             lda   [scrp],y
             and   #$00FF
             sta   RScb
-            and   #$000F                ; the line's table
-            asl
-            asl
-            asl
-            asl
-            asl
-            clc
-            adc   cpal
+            lda   PY                    ; the line's table
+            jsr   LineTab
             tay
             ldx   #0
 :c          lda   [scrp],y
@@ -1891,7 +1921,12 @@ PutW0       jsr   PutW
 * PaintWorks ($C0/0000): colour table 0, a word, 512 bytes of
 * patterns (left empty), then the lines packed with PackBytes
 *-------------------------------------------------------------
-SavePW      lda   p640
+SavePW      lda   L32                  ; (16 colour tables at most)
+            beq   :pw
+            lda   #errLines16
+            sec
+            rts
+:pw         lda   p640
             beq   :ok
             lda   #errPW640
             sec

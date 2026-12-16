@@ -339,7 +339,13 @@ MakeTitle   lda   #ScrTitle+1
             iny
             dex
             bne   :scb
-            lda   #TxOpenP
+            ldy   #ltFlag               ; a palette for every line: as many
+            lda   [ip0],y               ; as it has lines
+            beq   :open
+            lda   ScrLines
+            dec
+            sta   HiPal
+:open       lda   #TxOpenP
             jsr   TAdd
             lda   Modes
             asl

@@ -107,6 +107,7 @@ DoFonts     sta   t2
             lda   #1
             sta   Pic640
             sta   HaveScreen
+            jsr   ClearLT
             ldx   #0                    ; its name
 :n          lda   TxFontList,x
             sta   PicName,x
@@ -172,6 +173,7 @@ DoKeyChart  jsr   CloseImages
             lda   #1
             sta   Pic640
             sta   HaveScreen
+            jsr   ClearLT
             ldx   #0
 :n          lda   TxKeyChart,x
             sta   PicName,x

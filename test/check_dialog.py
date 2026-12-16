@@ -26,7 +26,9 @@ for k, (name, src, load, clicks, want_opts) in enumerate(RUNS):
         want = open(ref, "rb").read()
         bad = sum(1 for a, b in zip(got[:32000], want[:32000]) if a != b)
         if bad: problems.append(f"{bad} pixel bytes differ")
-        if got[32000:32200] != want[32000:32200]: problems.append("line modes differ")
+        if len(want) == 38400:                 # a palette for every line: "3200 color" files
+            if got[32000:] != want[32000:]: problems.append("line tables differ")
+        elif got[32000:32200] != want[32000:32200]: problems.append("line modes differ")
         for t in sorted({b & 15 for b in want[32000:32200]}):
             if got[32256 + t * 32:32288 + t * 32] != want[32256 + t * 32:32288 + t * 32]:
                 problems.append(f"colour table {t} differs")

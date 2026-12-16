@@ -391,7 +391,18 @@ LumRow      lda   Src
 * ScrLum: Lum = the intensities of screen row LumY: its colour table's
 * colours (by its SCB); 640 mode pixel k of a byte (0: bits 7-6) uses
 * entry 4k + its value.
-ScrLum      lda   LumY
+ScrLum      ldy   #ltFlag               ; a palette for every line: its own
+            lda   [scrp],y
+            beq   :scb
+            lda   LumY
+            xba
+            lsr
+            lsr
+            lsr
+            clc
+            adc   #ltOffset
+            bra   :tab
+:scb        lda   LumY
             clc
             adc   #scbOffset
             tay
@@ -403,7 +414,7 @@ ScrLum      lda   LumY
             lsr                         ; x 32
             clc
             adc   #palOffset
-            sta   mq6                   ; the table's offset
+:tab        sta   mq6                   ; the table's offset
             ldx   #0                    ; the table's 16 intensities
 :pal        txa
             clc

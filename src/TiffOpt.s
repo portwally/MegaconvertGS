@@ -29,6 +29,7 @@ TiffSave    ent
             phb
             phk
             plb
+            jsr   GetL32                ; (a palette for every line?)
             stz   outl
             stz   outl+2
             stz   ohnd
@@ -391,6 +392,18 @@ PixCol      lda   PY                    ; the line
             lda   [scrp],y
             and   #$00FF
             sta   TScb
+            ldy   L32                  ; (its own, with a palette for every line)
+            beq   :scb
+            lda   PY
+            asl
+            asl
+            asl
+            asl
+            asl
+            clc
+            adc   L32
+            bra   :tab
+:scb        lda   TScb
             and   #$000F
             asl
             asl
@@ -399,7 +412,7 @@ PixCol      lda   PY                    ; the line
             asl
             clc
             adc   cpal
-            sta   TPal
+:tab        sta   TPal
             lda   TScb
             and   #$0080
             beq   :n
@@ -1472,3 +1485,17 @@ TxTiff130   str   'Description of image:'
 TxTiffNone  db    0
 TxTiffCancel str  'Cancel'
 TxTiffSave  str   'Save'
+
+* GetL32: L32 = where the picture's line tables are (a palette for every
+* line), from the word after its 16 colour tables; 0: none. Keeps A.
+GetL32      pha
+            lda   cpal
+            clc
+            adc   #512
+            tay
+            lda   [scrp],y
+            sta   L32
+            pla
+            rts
+
+L32         dw    0

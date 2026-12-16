@@ -1279,7 +1279,7 @@ OtherNames  da    On320,On640,On640D,OnMulti
 On320       da    On320a,On320b,On320c,On320d,On320e,On320f
 On640       da    On640a,On640b,On640c,On640d
 On640D      da    On640Da,On640Db,On640Dc
-OnMulti     da    OnMa,OnMb,OnMc,OnMd
+OnMulti     da    OnMa,OnMb,OnMc,OnMd,OnMe
 On320a      asc   'Black & white only',00
 On320b      asc   'Apple II LoRes/Double HiRes colors',00
 On320c      asc   'Apple II HiRes colors',00
@@ -1297,6 +1297,7 @@ OnMa        asc   'Use no more than 8 palettes',00
 OnMb        asc   'Optimized palettes (takes long)',00
 OnMc        asc   'Zone division',00
 OnMd        asc   'Zone division, at most 8 palettes',00
+OnMe        asc   'A palette for every line (3200 colors)',00
 
 DlgWin      adrl  0
 SubWin      adrl  0

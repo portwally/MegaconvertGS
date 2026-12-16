@@ -40,6 +40,8 @@ RUNS = [
     # Stored palette and Other (before Get other...) are greyed out: those clicks do nothing.
     ("D12", "RGB", False, [MODE[1], CALC, STORED, OTHER, PATTERN, NORMAL], (1, 0, 1, F, F, 0)),
     ("D11", "BIG", True, [MODE[0], CALC, PATTERN, V_MORE, NORMAL], (0, 0, 1, 11, 12, 0)),
+    # A palette for every line: the fifth technique (saved as a "3200 color" file)
+    ("D13", "RGB", True, [MODE[3], GET_OTHER, ITEM(4), CLOSEST, NORMAL], (3, 3, 0, F, F, 4)),
 ]
 
 if __name__ == "__main__" and sys.argv[1:] == ["commands"]:
@@ -49,5 +51,6 @@ if __name__ == "__main__" and sys.argv[1:] == ["commands"]:
             print(f"LOAD AS {fid} *:{disk}")
         print("CLICKS " + " ".join(f"{v} {h}" for v, h in clicks))
         print("MENU 271")
-        print(f"SAVE C1 *:MCOUT:{name}.C")
+        lines = isinstance(_, tuple) and _[0] == 3 and _[1] == 3 and _[5] == 4
+        print(f"SAVE {'AS 3200' if lines else 'C1'} *:MCOUT:{name}.C")
     print("SHOW")

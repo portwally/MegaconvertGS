@@ -31,6 +31,7 @@ MoreSave    ent
             phk
             plb
             stz   opal
+            jsr   GetL32                ; (a palette for every line?)
             sec
             sbc   #svFirst
             cmp   #svLast-svFirst+1
@@ -94,8 +95,32 @@ TimesStr    asl
 :done       plx
             rts
 
+* GetL32: L32 = where the picture's line tables are (a palette for every
+* line), from the word after its 16 colour tables; 0: none. Keeps A.
+GetL32      pha
+            lda   cpal
+            clc
+            adc   #512
+            tay
+            lda   [scrp],y
+            sta   L32
+            pla
+            rts
+
+L32         dw    0
+
 * LineTable: A = a line. Out: A = where its colour table is (in scrp).
-LineTable   clc
+LineTable   ldy   L32                  ; a palette for every line: its own
+            beq   :scb
+            asl
+            asl
+            asl
+            asl
+            asl
+            clc
+            adc   L32
+            rts
+:scb        clc
             adc   cscb
             tay
             lda   [scrp],y
@@ -2007,19 +2032,35 @@ PutTable    cmp   ph
 
 * SaveDG: a 256 color DreamGrafix picture: the $C1 layout (the pixels, 256
 * control bytes, 16 colour tables, those no line uses 0) and 512 spare bytes
-* (33280 bytes), packed with LZW after them in the same buffer, then
-* DreamGrafix's trailer (the kind, 0; 200; 320; "DreamWorld").
+* (33280 bytes); or, with a palette for every line (L32), a "3200 color"
+* one: the pixels, each line's table last colour first, and 512 spare bytes
+* (38912 bytes). Packed with LZW after them in the same buffer, then
+* DreamGrafix's trailer (the kind, 0 or 1; 200; 320; "DreamWorld").
 SaveDG      jsr   Need320
             bcc   :ok
             rts
-:ok         lda   #$4561                ; 33280 + 50000 + 17 = $14561
-            sta   n0
-            lda   #$0001                ; (LZW: 12 bits a byte at most)
+:ok         lda   #$7C11                ; 38912 + 58368 + 17 = $17C11 (LZW: 12
+            sta   n0                    ; bits a byte at most)
+            lda   #$0001
             sta   n0+2
             jsr   OutNew
             bcc   :rows
             rts
 :rows       jsr   PutRows
+            lda   L32
+            beq   :c1
+            stz   StY                   ; "3200 color": the line tables
+:lt         lda   StY
+            jsr   PutTable
+            inc   StY
+            lda   StY
+            cmp   #200
+            bcc   :lt
+            lda   #38912
+            sta   LzLen
+            jmp   :spare
+:c1         lda   #33280
+            sta   LzLen
             stz   StY
 :scb        lda   StY
             cmp   ph
@@ -2063,7 +2104,7 @@ SaveDG      jsr   Need320
             lda   StI
             cmp   #16
             bcc   :pal
-            ldx   #512
+:spare      ldx   #512
             jsr   PutZeros
             lda   outp                  ; the 33280 bytes: LZW's input
             sta   n1
@@ -2076,8 +2117,11 @@ SaveDG      jsr   Need320
             stz   outl
             stz   outl+2
             jsr   Lzw
-            lda   #0
-            jsr   PutW
+            lda   #0                    ; the kind: 0 256 colors, 1 "3200"
+            ldx   L32
+            beq   :kind
+            inc
+:kind       jsr   PutW
             lda   #200
             jsr   PutW
             lda   #320
@@ -2114,7 +2158,7 @@ PalUsed     ldx   #0
 :no         sec
             rts
 
-* Lzw: the 33280 bytes at [n1] to the output, as GS Remap's LZW.encode
+* Lzw: the LzLen bytes at [n1] to the output, as GS Remap's LZW.encode
 * (DreamGrafix's): a clear code ($100) first, 9-bit codes growing to 12 bits
 * once the next free code passes the width's top, a clear code when all 4096
 * are used, the end code ($101) last; low bit first. The table: Child (each
@@ -2131,7 +2175,7 @@ Lzw         jsr   LzReset
             lda   #1
             sta   LzI
 :next       ldy   LzI
-            cpy   #33280
+            cpy   LzLen
             bcc   :byte
             jmp   :end
 :byte       lda   [n1],y
@@ -2352,13 +2396,15 @@ FiSv3200    asc   '93/"3200 color" picture: ProDOS type $C1 (PIC), aux type $000
             asc   'table for each of the 200 lines (38400 bytes: the pixels, then the tables, '
             asc   'each stored last color first), as Brooks pictures are written.',0D
             asc   'The picture must be in 320 mode, 320 x 200 at most; a smaller one goes at the '
-            asc   'top left, on black. Each line keeps the colors of its own palette./^#0',00
+            asc   'top left, on black. Each line keeps the colors of its own palette (remapped '
+            asc   'with a palette for every line, all 200 of them)./^#0',00
 FiSvDG      asc   '93/DreamGrafix: the format of the DreamGrafix paint program, ProDOS type $C0 '
             asc   '(PNT), aux type $8005, LZW compressed, with DreamGrafix',27,'s "DreamWorld" '
             asc   'trailer.',0D
             asc   'The picture must be in 320 mode, 320 x 200 at most, as DreamGrafix paints; a '
-            asc   'smaller one goes at the top left, on black. It is saved as a 256 color picture: '
-            asc   'its 16 palettes and each line',27,'s control byte./^#0',00
+            asc   'smaller one goes at the top left, on black. It is saved as a 256 color picture '
+            asc   '(16 palettes), or, remapped with a palette for every line, as a "3200 color" '
+            asc   'one./^#0',00
 
 LnY         dw    0
 LnEnd       dw    0
@@ -2411,6 +2457,7 @@ PpH         dw    0
 PpHdr       dw    0
 PpRow       dw    0
 LzI         dw    0
+LzLen       dw    0
 LzC         dw    0
 LzWc        dw    0
 LzW         dw    0

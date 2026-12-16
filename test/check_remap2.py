@@ -40,6 +40,14 @@ for k, (name, src, mode, pal, alg, h, v, other, *store) in enumerate(RUNS):
     elif got is None: problems.append(f"no result ({entry})")
     else:
         want = open(ref, "rb").read()
+    if not problems and len(want) == 38400:   # a palette for every line: "3200 color" files
+        bad = sum(1 for a, b in zip(got[:32000], want[:32000]) if a != b)
+        if bad: problems.append(f"{bad} pixel bytes differ")
+        if len(got) != 38400: problems.append(f"{len(got)} bytes, not 38400")
+        else:
+            lines = [y for y in range(200) if got[32000 + y * 32:32032 + y * 32] != want[32000 + y * 32:32032 + y * 32]]
+            if lines: problems.append(f"{len(lines)} line tables differ (first: line {lines[0]})")
+    elif not problems:
         bad = sum(1 for a, b in zip(got[:32000], want[:32000]) if a != b)
         if bad: problems.append(f"{bad} pixel bytes differ")
         if got[32000:32200] != want[32000:32200]: problems.append("line modes differ")

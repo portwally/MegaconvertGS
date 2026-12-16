@@ -387,6 +387,19 @@ ScreenToTrue stz  Smooth                ; a 640 mode screen: Exact or
             lda   [p2],y
             and   #$00FF
             sta   SScb
+            ldy   #ltFlag               ; a palette for every line: its own
+            lda   [p2],y
+            beq   :scbTab
+            lda   SY
+            asl
+            asl
+            asl
+            asl
+            asl
+            clc
+            adc   #ltOffset
+            bra   :tab
+:scbTab     lda   SScb
             and   #$000F
             asl
             asl
@@ -395,7 +408,7 @@ ScreenToTrue stz  Smooth                ; a 640 mode screen: Exact or
             asl
             clc
             adc   #palOffset
-            sta   STab
+:tab        sta   STab
             lda   SY                    ; the line's bytes
             asl
             asl

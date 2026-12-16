@@ -1154,7 +1154,12 @@ TxAoKeep    str   'Keep proportions'
 * 32008 bytes). At start-up, from the SYSTEM.SETUP folder, the INIT
 * unpacks the message and gives it to the Message Center as the desktop
 * (type 2), as SuperConvert's does (docs/superconvert-formats-extra.md 2).
-SaveDesk    lda   #34000                ; room: the header, the INIT, the
+SaveDesk    lda   L32                  ; (16 colour tables at most)
+            beq   :desk
+            lda   #errLines16
+            sec
+            rts
+:desk       lda   #34000                ; room: the header, the INIT, the
             sta   n0                    ; packed message (at most $7F00)
             stz   n0+2
             jsr   OutNew
