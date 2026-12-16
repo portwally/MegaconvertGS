@@ -45,4 +45,5 @@ suite newfmt ./test/newfmt.sh
 suite a2save ./test/a2save.sh
 suite babel ./test/babel.sh
 suite a2more ./test/a2more.sh
+suite view3200 ./test/view3200.sh
 exit $failed

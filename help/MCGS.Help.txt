@@ -198,7 +198,8 @@ mode picture can be taken exactly, or smoothed: dither patterns become solid
 colors). Convert to monochrome... makes a monochrome image.
 
 View full screen, View half size and View X4 magnified show the picture;
-a click or a key returns.
+a click or a key returns. View full screen shows a picture with a
+palette for every line (3200 colors) with every line's own palette.
 \1~More of the Screen menu~MSCREEN2
 ^~MEDIT~MSCREEN2~MENUS
 .MSCREEN2

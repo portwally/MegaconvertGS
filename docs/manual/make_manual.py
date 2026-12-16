@@ -251,7 +251,9 @@ type, name, size and contents.</p>
 <h2>Viewing</h2>
 <p>The image window shows the picture in the desktop's own colors, as closely as the desktop's 640 mode allows. To see it in
 its real colors, choose <b>Screen &gt; View full screen</b> (<kbd>&#8984;F</kbd>); a click or a key returns. <b>View half size</b>
-(<kbd>&#8984;H</kbd>) shows a large picture whole, <b>View X4 magnified</b> (<kbd>&#8984;4</kbd>) its pixels.</p>
+(<kbd>&#8984;H</kbd>) shows a large picture whole, <b>View X4 magnified</b> (<kbd>&#8984;4</kbd>) its pixels.
+A picture with a palette for every line (3200 colors) shows all its palettes in View full screen: as the screen is drawn,
+MegaconvertGS changes each of the 16 palettes the IIgs holds just before the next line that uses it.</p>
 {grid([("MURDER", "View full screen: the picture as the IIgs shows it."), ("TIGER", "A 320 mode picture with 16 palettes."), ("BEAUTY", "A 640 mode picture.")])}
 <h2>Pictures from the IIgs</h2>
 <p>Super Hi-Res pictures load as they are, in every variety the IIgs knew: plain and packed screens, PaintWorks,
@@ -305,9 +307,9 @@ body.append(chapter("remap", "Remapping true color pictures",
 {grid([("R320D", "320 mode, error diffusion."), ("R640D", "640 mode, error diffusion."), ("R640X", "640 dither mode, pattern dither."), ("RMULTI", "Multipalette, error diffusion.")], 2)}
 <p>In multipalette mode, <b>Other&hellip;</b> picks how the palettes are shared out: the standard way, no more than 8
 palettes, optimized palettes, zone division, or <b>A palette for every line (3200 colors)</b>, which is not in the
-original. That one calculates a palette of 16 for each of the 200 lines, up to 3200 colors. The screen shows 16
-palettes at a time, so the image window and the full screen view show the picture with the first 16 lines' palettes.
-Save it as "3200 color", DreamGrafix or Apple Preferred, which keep every line's palette; formats with 16 palettes
+original. That one calculates a palette of 16 for each of the 200 lines, up to 3200 colors. The screen holds 16
+palettes at a time: the image window shows the picture with the first 16 lines' palettes, View full screen with every
+line's own. Save it as "3200 color", DreamGrafix or Apple Preferred, which keep every line's palette; formats with 16 palettes
 or fewer refuse it. Remapping a photo this way takes about 90 seconds on a standard IIgs.</p>
 <h2>The palette</h2>
 <p><b>Calculated</b> finds the best colors for this picture. <b>Default</b> uses the IIgs's standard colors, <b>Greys</b> sixteen

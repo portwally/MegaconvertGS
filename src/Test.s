@@ -20,6 +20,8 @@
 *                        steps h and v across and down (255: fit), other o
 *   MEM                  log the free memory and the largest free block (hex)
 *   IDLE n               run the event loop for n ticks (windows get drawn)
+*   VIEW3200 n           View full screen (a picture with a palette for every line) for
+*                        n frames; logs how many colour tables were written late
 *   PICK t f             choose computer type t and its format f in Load formats
 *   PICKSAVE s           choose format s in Save formats (all from 0)
 *   CLICKS v h v h ...   clicks for the next Remap dialog to take before waiting for
@@ -400,7 +402,31 @@ DoCommand   lda   #CmdBuf
             lda   MemLo
             jsr   LogHex
             jmp   LogCR
-:notMem     lda   #CmdIdleTxt
+:notMem     lda   #CmdView32Txt
+            jsr   Match
+            bcs   :notView
+            jsr   ParseNumber           ; VIEW3200 n: View full screen of a
+            pha                         ; picture with a palette for every line,
+            jsr   DeskDP                ; for n frames: logs how many colour
+            plx                         ; tables were written late ($FFFF: not
+            lda   #4                    ; that kind of picture)
+            jsl   ViewRun
+            bcs   :vErr
+            stx   MemLo
+            sty   ViewTook
+            lda   #TxtOK
+            jsr   LogC
+            lda   #TxtLate
+            jsr   LogC
+            lda   MemLo
+            jsr   LogHex
+            lda   #TxtTook
+            jsr   LogC
+            lda   ViewTook
+            jsr   LogHex
+            jmp   LogCR
+:vErr       jmp   :error
+:notView    lda   #CmdIdleTxt
             jsr   Match
             bcs   :notIdle
             jsr   ParseNumber           ; IDLE n: the event loop for n ticks
@@ -1741,6 +1767,9 @@ CmdRemapWTxt asc  'REMAP WITH ',00
 CmdRemapQTxt asc  'REMAP QUICK',00
 CmdClicksTxt asc  'CLICKS ',00
 CmdMemTxt   asc   'MEM',00
+CmdView32Txt asc  'VIEW3200 ',00
+TxtLate     asc   ', late ',00
+TxtTook     asc   ', skipped in a frame (direct, PEA) ',00
 CmdIdleTxt  asc   'IDLE ',00
 CmdPickTxt  asc   'PICK ',00
 CmdPickSTxt asc   'PICKSAVE ',00
@@ -1925,6 +1954,7 @@ ClickN      dw    0
 IdleN       dw    0
 IdleStart   dw    0
 MemLo       dw    0
+ViewTook    dw    0
 CmdRGBTxt   asc   'SAVE RGB ',00
 CmdSaveAsTxt asc  'SAVE AS ',00
 TxtSize     asc   ', size ',00

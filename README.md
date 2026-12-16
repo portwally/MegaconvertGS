@@ -23,7 +23,8 @@ reference of all load and save formats, with colour screenshots.
   recognised by File > Open from the file's type, size or contents.
 - **Remap** true colour pictures to the screen: 320 x 200 in 16 colours, 640 x 200 in 4,
   640 dither mode, or multipalette (up to 16 palettes, or a palette for every line: 3200
-  colours, saved as "3200 color", DreamGrafix or Apple Preferred); a calculated, default,
+  colours, saved as "3200 color", DreamGrafix or Apple Preferred, and shown with all 200
+  palettes in View full screen); a calculated, default,
   grey, stored or other palette; closest match, pattern dither or error diffusion; any
   size in scale steps, with Quick remap for a preview.
 - **The True color menu:** histogram equalization, median, sigma, emboss, blur, sharpen,

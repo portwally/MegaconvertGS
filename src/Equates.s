@@ -330,6 +330,7 @@ _FrameRRect         =     $5D04
 _CStringWidth       =     $AA04
 _GetMouse           =     $0C06
 _StillDown          =     $0E06
+_Button             =     $0D06
 _FreeMem            =     $1B02
 _MaxBlock           =     $1C02
 _SetTextFace        =     $9A04

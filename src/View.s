@@ -27,23 +27,33 @@ vw6         =     $E4
 vw7         =     $E6
 
 * ViewRun: view A: 0 full screen, 1 half size, 2 X4 magnified, 3 the
-* true colour approximation.   out: carry set and A = error (no memory)
+* true colour approximation; 4 (tests) full screen, a picture with a
+* palette for every line, for X frames.   out: carry set and A = error (no
+* memory); X = the lines skipped (View3200.s; $FFFF: not that kind of
+* picture, $FFFE: no memory for it), Y = those in the two trial frames
+* (PEA in the low byte, direct stores in the high)
 ViewRun     ent
             phb
             phk
             plb
             sta   Kind
-            jsr   Begin
+            stz   TestFr
+            cmp   #4
+            bne   :kind
+            stx   TestFr
+:kind       jsr   Begin
             bcs   :out
             lda   Kind
             asl
             tax
             jsr   (Views,x)
             jsr   End
+            ldx   Late
+            ldy   Took
             clc
 :out        plb
             rtl
-Views       da    Full,Half,X4,Approx
+Views       da    Full,Half,X4,Approx,Full
 
 * Begin: the desktop's pixels, SCBs and colours kept; the pointer hidden.
 Begin       pha
@@ -261,7 +271,24 @@ Full        jsr   Colours
             inx
             cpx   Lines
             bcc   :line
-            jmp   Wait
+            ldy   #ltFlag               ; a palette for every line: every line
+            lda   [vp],y                ; in its own colours (View3200.s)
+            beq   :plain
+            lda   p640
+            bne   :plain
+            jsr   View3200
+            bcc   :out
+            lda   Kind                  ; (tests: only that view)
+            cmp   #4
+            bne   :wait
+            rts
+:plain      lda   Kind
+            cmp   #4
+            bne   :wait
+            lda   #$FFFF
+            sta   Late
+:out        rts
+:wait       jmp   Wait
 
 * SetScb: the screen's SCB of line X = the picture's of line X (Y = X).
 SetScb      phy
@@ -1009,4 +1036,5 @@ RampR       dw    $000,$100,$200,$300,$400,$500,$600,$700,$800,$900,$A00,$B00,$C
 RampG       dw    $000,$010,$020,$030,$040,$050,$060,$070,$080,$090,$0A0,$0B0,$0C0,$0D0,$0E0,$0F0
 RampB       dw    $000,$001,$002,$003,$004,$005,$006,$007,$008,$009,$00A,$00B,$00C,$00D,$00E,$00F
 
+            put   View3200.s
             put   ViewData.s
