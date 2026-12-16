@@ -209,7 +209,7 @@ fmtGR9              =     71
 fmtLoRes            =     72
 fmtDLoRes           =     73
 fmtLast             =     73                 ; (the last format number)
-saveCount           =     38                 ; save numbers 1-37 (but 14, 15: Babelfish; 29-37: SaveMore.s)
+saveCount           =     40                 ; save numbers 1-39 (but 14, 15: Babelfish; 29-39: SaveMore.s)
 
 * The True color menu's filters (Filter.s), in menu order
 fxEqualize          =     0
@@ -241,6 +241,7 @@ errNeed640          =     $FFF2              ;   a 640 mode screen with one pale
 errOnePal           =     $FFF1              ;   one palette
 errScreen           =     $FFF0              ;   at most one screen
 errPCX256           =     $FFEF              ;   PCX: 256 colours at most
+err320Any           =     $FFEE              ;   320 mode, one screen at most (any palettes)
 errFont             =     $FF03              ; Font key chart: a damaged font
 
 * Direct page (the application's own)

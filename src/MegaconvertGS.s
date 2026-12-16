@@ -2760,16 +2760,18 @@ TxtProblem  asc   '52/The file could not be read or saved (error ',00
 TxtProblemEnd asc ')./^#0',00
 ErrCodes    dw    errNotPicture,errUnsupported,errTooBig,errCorrupt,$0201
             dw    errPW640,errIcon640,errIconBig,errIconRes,errNotImpl,errCopy,errFont,errNoBabel
-            dw    errNeed320,errNeed640,errOnePal,errScreen,errPCX256,0
+            dw    errNeed320,errNeed640,errOnePal,errScreen,errPCX256,err320Any,0
 ErrTexts    da    MsgNotPic,MsgUnsup,MsgBig,MsgCorrupt,MsgMemory
             da    MsgPW640,MsgIcon640,MsgIconBig,MsgIconRes,MsgNotImpl,MsgCopy,MsgFont,MsgNoBabel
-            da    MsgNeed320,MsgNeed640,MsgOnePal,MsgScreen,MsgPCX256
+            da    MsgNeed320,MsgNeed640,MsgOnePal,MsgScreen,MsgPCX256,Msg320Any
 MsgNeed320  asc   '52/This format holds a 320 mode screen with one palette, at most 320 x 200. '
             asc   'Remap the picture to 320 mode first./^#0',00
 MsgNeed640  asc   '52/This format holds a 640 mode screen with one palette of 4 colors (640 mode, '
             asc   'not 640 dither mode), at most 640 x 200. Remap the picture to 640 mode first./^#0',00
 MsgOnePal   asc   '52/This format holds a picture with one palette of 16 colors, and this one uses '
             asc   'several. Remap it with one palette first./^#0',00
+Msg320Any   asc   '52/This format holds a 320 mode picture, at most 320 x 200. Remap the picture '
+            asc   'to 320 mode first./^#0',00
 MsgScreen   asc   '52/This format holds at most one screen (320 or 640 x 200)./^#0',00
 MsgPCX256   asc   '52/PCX holds 256 colors at most, and this picture has more. Remap it first./^#0',00
 MsgNotPic   asc   '52/This file is not a picture MegaconvertGS can read./^#0',00
@@ -2877,13 +2879,14 @@ IdO50   asc   'tiff',00
 SaveIds     da    0,IdC1,IdAPF,IdPacked,IdPW,SiIcon,SiIconAdd,SiRIcon,SiRIconAdd,SiHex,IdGIF,IdPNG,IdO50
             da    SiDesk,IdBFTrue,IdBFPix,IdBMP,IdHGR,IdHGRBW,IdDHR,IdDHRBW,IdLoRes,IdDLoRes
             da    SiHGRP,SiHGRBWP,SiDHRP,SiDHRBWP,IdPSBW,IdPSGS
-            da    SiPC1,SiPC2,IdCPC0,IdCPC1,SiSC7,SiSC8,SiMac,IdO42,SiPPM
+            da    SiPC1,SiPC2,IdCPC0,IdCPC1,SiSC7,SiSC8,SiMac,IdO42,SiPPM,Id3200,SiDG
 SiPC1       asc   'pc1',00
 SiPC2       asc   'pc2',00
 SiSC7       asc   'sc7',00
 SiSC8       asc   'sc8',00
 SiMac       asc   'macpaint',00
 SiPPM       asc   'ppm',00
+SiDG        asc   'dg',00
 SiHGRP      asc   'hgrp',00
 SiHGRBWP    asc   'hgrbwp',00
 SiDHRP      asc   'dhrp',00

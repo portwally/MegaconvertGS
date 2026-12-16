@@ -105,6 +105,7 @@ Art, Single and Double Hi-Res, and anything else written for it later.
 ## Save formats
 
 Apple Preferred ($C0/2), uncompressed screen ($C1), PackBytes ($C0/1), PaintWorks ($C0/0),
+★ "3200 color" pictures ($C1/2, each line's colour table), ★ DreamGrafix ($C0/8005, LZW, 256 colours),
 Finder icon (a new file, or added to one), icon resource (★ a new file, or added to one),
 desktop background image INIT, hex data, GIF, PNG (with compression and comment options),
 TIFF (with SuperConvert's TIFF Save Options), ★ BMP, ★ Apple II HiRes and Double HiRes

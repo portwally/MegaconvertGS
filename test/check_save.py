@@ -2,11 +2,12 @@
 # save formats (test/sc4save): Finder icons byte for byte, icon resources resource for
 # resource, PaintWorks by its contents (packing may differ), hex data line for line, and
 # GIF, PNG and TIFF pixel for pixel, BMP against GS Remap's PNG of the picture, and the
-# formats of SaveMore.s (Degas Elite, CPC with its .PAL, MSX2, MacPaint, PCX, PPM) byte for byte. Where GS Remap refuses a picture, so must MegaconvertGS.
+# formats of SaveMore.s (Degas Elite, CPC with its .PAL, MSX2, MacPaint, PCX, PPM, "3200 color",
+# DreamGrafix) byte for byte, with their ProDOS types. Where GS Remap refuses a picture, so must MegaconvertGS.
 import os, sys, subprocess, re, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pngread import read_png
-from save_list import PICTURES, FORMATS, BYTES, formats, out
+from save_list import PICTURES, FORMATS, BYTES, TYPES, formats, out
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 res = os.path.join(root, "build", "test", "results")
@@ -108,6 +109,8 @@ for tag, disk, local, fid in PICTURES:
                 if got != want:
                     at = next((i for i, (a, b) in enumerate(zip(got, want)) if a != b), min(len(got), len(want)))
                     problems.append(f"differs from byte {at} ({len(got)} / {len(want)} bytes)")
+                kind = next((f.split("#")[1] for f in os.listdir(os.path.join(res, "MCOUT")) if f.split("#")[0] == name), "")
+                if kind[:6] != TYPES.get(fmt, "060000"): problems.append(f"ProDOS type {kind[:6]}")
                 if fmt in ("cpc0", "cpc1"):
                     if ours(name + ".PAL") != open(ref + ".PAL", "rb").read(): problems.append(".PAL differs")
                 note = f"{len(want)} bytes, the same" + (" (and the .PAL)" if fmt in ("cpc0", "cpc1") else "")

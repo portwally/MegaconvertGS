@@ -84,7 +84,8 @@ EXTRA_SAVES = [(7, "Icon resource (new file)"), (16, "BMP (Windows bitmap)"), (1
                (29, "Atari ST Degas Elite, 320 mode (.PC1)"), (30, "Atari ST Degas Elite, 640 mode (.PC2)"),
                (31, "Amstrad CPC Mode 0 (.SCR)"), (32, "Amstrad CPC Mode 1 (.SCR)"),
                (33, "MSX2 Screen 7 (.SC7)"), (34, "MSX2 Screen 8 (.SC8)"), (35, "MacPaint"),
-               (36, "PC Paintbrush (.PCX)"), (37, "Portable Pixmap (.PPM)")]
+               (36, "PC Paintbrush (.PCX)"), (37, "Portable Pixmap (.PPM)"),
+               (38, '$C1,2 "3200 color" picture'), (39, "$C0,8005 DreamGrafix")]
 
 types = DATA["computerTypes"]
 assert [t["name"] for t in types] == [n for n, _ in TYPES], "computer types differ"

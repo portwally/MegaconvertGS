@@ -73,10 +73,10 @@ def info_texts():
         return t
     fmt = {i: text(l) for i, l in enumerate(table("FmtInfo"))}
     sav = {i: text(l) for i, l in enumerate(table("SaveInfo"))}
-    # Saves 29-37: their texts are in SaveMore.s (InfoTx).
+    # Saves 29-39: their texts are in SaveMore.s (InfoTx).
     more = open(os.path.join(SRC, "SaveMore.s"), encoding="latin-1").read()
-    m = re.search(r"^InfoTx\s+da\s+(.*)$", more, re.M)
-    for k, label in enumerate(re.findall(r"\w+", m.group(1))):
+    m = re.search(r"^InfoTx\s+da\s+(.*?)\n(?!\s+da\s)", more, re.M | re.S)
+    for k, label in enumerate(re.findall(r"\w+", re.sub(r"\bda\b", "", m.group(1)))):
         t = merlin_strings(labelled_text(more, label))
         sav[29 + k] = re.sub(r"/\^#0$", "", re.sub(r"^\d\d/", "", t))
     return fmt, sav

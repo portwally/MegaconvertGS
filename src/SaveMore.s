@@ -1,13 +1,15 @@
 *-------------------------------------------------------------
 * SaveMore.s - more save formats (a segment of its own; Save.s's
-* SaveFormat calls MoreSave with JSL for save numbers 29-37)
+* SaveFormat calls MoreSave with JSL for save numbers 29-39)
 *
 * Atari ST Degas Elite (.PC1, .PC2), Amstrad CPC mode 0 and mode 1
 * screens (.SCR, and an OCP Art Studio .PAL with their colours), MSX2
-* Screens 7 and 8, MacPaint, PC Paintbrush (.PCX) and Portable Pixmap
-* (.PPM), laid out byte for byte as GS Remap saves them (its
-* Sources/SCCore/Formats/OtherSaves.swift). And their Info on format
-* texts (MoreInfo, for Desk.s).
+* Screens 7 and 8, MacPaint, PC Paintbrush (.PCX), Portable Pixmap
+* (.PPM), "3200 color" pictures ($C1/$0002) and DreamGrafix ($C0/$8005,
+* LZW), laid out byte for byte as GS Remap saves them (its
+* Sources/SCCore/Formats/OtherSaves.swift, SHRFormats.swift and
+* IIgsFormats.swift). And their Info on format texts (MoreInfo, for
+* Desk.s).
 *
 * In and out: as Save.s (the picture: scrp, cstr, cscb, cpal, pw, ph,
 * p640; the file: pathp; what to write: outp, outl, otype, oaux, ohnd).
@@ -21,9 +23,9 @@
             put   Equates.s
 
 svFirst     =     29
-svLast      =     37
+svLast      =     39
 
-* MoreSave: A = save number (29-37). Out: carry clear, or carry set and A = error.
+* MoreSave: A = save number (29-39). Out: carry clear, or carry set and A = error.
 MoreSave    ent
             phb
             phk
@@ -43,9 +45,9 @@ MoreSave    ent
             plb
             rtl
 :kinds      da    SavePC1,SavePC2,SaveCPC0,SaveCPC1,SaveSC7,SaveSC8
-            da    SaveMac,SavePCX,SavePPM
+            da    SaveMac,SavePCX,SavePPM,Save3200,SaveDG
 
-* MoreInfo: A = save number (29-37). Out: A = its Info on format text, X = the
+* MoreInfo: A = save number (29-39). Out: A = its Info on format text, X = the
 * text's bank.
 MoreInfo    ent
             phb
@@ -1896,6 +1898,373 @@ Decimal     ldy   #0                    ; (the digits, last first, on the stack)
 *-------------------------------------------------------------
 * The hardware number of each CPC colour, by red, green and blue level (0
 * off, 1 half, 2 full: 9 r + 3 g + b), and each 4-bit channel's level.
+*-------------------------------------------------------------
+* "3200 color" ($C1/$0002) and DreamGrafix ($C0/$8005)
+*-------------------------------------------------------------
+
+* Need320: carry clear if the picture is in 320 mode on every line and at most
+* one screen; else carry set and A = the error.
+Need320     lda   p640
+            bne   :no
+            lda   #0
+            jsr   AllMode
+            bcs   :no
+            lda   pw
+            cmp   #321
+            bcs   :no
+            lda   ph
+            cmp   #201
+            bcs   :no
+            clc
+            rts
+:no         lda   #err320Any
+            sec
+            rts
+
+* Save3200: the 200 lines' pixels, then each line's colour table, last
+* colour first (lines past the picture: 0).
+Save3200    jsr   Need320
+            bcc   :ok
+            rts
+:ok         lda   #38400
+            sta   n0
+            stz   n0+2
+            jsr   OutNew
+            bcc   :rows
+            rts
+:rows       jsr   PutRows
+            stz   StY
+:tab        lda   StY
+            jsr   PutTable
+            inc   StY
+            lda   StY
+            cmp   #200
+            bcc   :tab
+            lda   #$00C1
+            sta   otype
+            lda   #$0002
+            sta   oaux
+            stz   oaux+2
+            clc
+            rts
+
+* PutRows: 200 lines of 160 bytes, the picture's pixels (0 past it).
+PutRows     stz   StY
+:line       lda   StY
+            cmp   ph
+            bcc   :pic
+            ldx   #160
+            jsr   PutZeros
+            bra   :next
+:pic        jsr   LoadLine
+            ldx   #0                    ; (pixel x 2)
+:byte       jsr   :pix
+            asl
+            asl
+            asl
+            asl
+            sta   t3
+            inx
+            inx
+            jsr   :pix
+            ora   t3
+            jsr   Put
+            inx
+            inx
+            cpx   #640
+            bcc   :byte
+:next       inc   StY
+            lda   StY
+            cmp   #200
+            bcc   :line
+            rts
+:pix        cpx   LnEnd
+            bcs   :zero
+            lda   LineV,x
+            rts
+:zero       lda   #0
+            rts
+
+* PutTable: line A's colour table, last colour first (32 zeros past the
+* picture).
+PutTable    cmp   ph
+            bcc   :pic
+            ldx   #32
+            jmp   PutZeros
+:pic        jsr   LineTable
+            clc
+            adc   #30
+            tay
+            ldx   #16
+:c          lda   [scrp],y
+            and   #$0FFF
+            jsr   PutW
+            dey
+            dey
+            dex
+            bne   :c
+            rts
+
+* SaveDG: a 256 color DreamGrafix picture: the $C1 layout (the pixels, 256
+* control bytes, 16 colour tables, those no line uses 0) and 512 spare bytes
+* (33280 bytes), packed with LZW after them in the same buffer, then
+* DreamGrafix's trailer (the kind, 0; 200; 320; "DreamWorld").
+SaveDG      jsr   Need320
+            bcc   :ok
+            rts
+:ok         lda   #$4561                ; 33280 + 50000 + 17 = $14561
+            sta   n0
+            lda   #$0001                ; (LZW: 12 bits a byte at most)
+            sta   n0+2
+            jsr   OutNew
+            bcc   :rows
+            rts
+:rows       jsr   PutRows
+            stz   StY
+:scb        lda   StY
+            cmp   ph
+            bcs   :z
+            clc
+            adc   cscb
+            tay
+            lda   [scrp],y
+            and   #$00FF
+            bra   :put
+:z          lda   #0
+:put        jsr   Put
+            inc   StY
+            lda   StY
+            cmp   #256
+            bcc   :scb
+            stz   StI
+:pal        jsr   PalUsed
+            bcs   :pz
+            lda   StI
+            asl
+            asl
+            asl
+            asl
+            asl
+            clc
+            adc   cpal
+            tay
+            ldx   #16
+:pc         lda   [scrp],y
+            and   #$0FFF
+            jsr   PutW
+            iny
+            iny
+            dex
+            bne   :pc
+            bra   :pn
+:pz         ldx   #32
+            jsr   PutZeros
+:pn         inc   StI
+            lda   StI
+            cmp   #16
+            bcc   :pal
+            ldx   #512
+            jsr   PutZeros
+            lda   outp                  ; the 33280 bytes: LZW's input
+            sta   n1
+            lda   outp+2
+            sta   n1+2
+            lda   q0                    ; the file starts after them
+            sta   outp
+            lda   q0+2
+            sta   outp+2
+            stz   outl
+            stz   outl+2
+            jsr   Lzw
+            lda   #0
+            jsr   PutW
+            lda   #200
+            jsr   PutW
+            lda   #320
+            jsr   PutW
+            lda   #10
+            jsr   Put
+            lda   #TxDW
+            ldx   #10
+            jsr   PutBytes
+            lda   #$00C0
+            sta   otype
+            lda   #$8005
+            sta   oaux
+            stz   oaux+2
+            clc
+            rts
+
+* PalUsed: carry clear if a line of the picture uses colour table StI.
+PalUsed     ldx   #0
+:l          cpx   ph
+            bcs   :no
+            txa
+            clc
+            adc   cscb
+            tay
+            lda   [scrp],y
+            and   #$000F
+            cmp   StI
+            beq   :yes
+            inx
+            bra   :l
+:yes        clc
+            rts
+:no         sec
+            rts
+
+* Lzw: the 33280 bytes at [n1] to the output, as GS Remap's LZW.encode
+* (DreamGrafix's): a clear code ($100) first, 9-bit codes growing to 12 bits
+* once the next free code passes the width's top, a clear code when all 4096
+* are used, the end code ($101) last; low bit first. The table: Child (each
+* code's first longer code), Sib (the next one with the same prefix), Last.
+Lzw         jsr   LzReset
+            stz   BitLo
+            stz   BitHi
+            stz   NBits
+            lda   #$100
+            jsr   Emit
+            lda   [n1]
+            and   #$00FF
+            sta   LzWc
+            lda   #1
+            sta   LzI
+:next       ldy   LzI
+            cpy   #33280
+            bcc   :byte
+            jmp   :end
+:byte       lda   [n1],y
+            and   #$00FF
+            sta   LzC
+            inc   LzI
+            lda   LzWc                  ; w + c already a code?
+            asl
+            tax
+            lda   Child,x
+:find       beq   :new
+            sta   t1
+            tax
+            lda   Last,x
+            and   #$00FF
+            cmp   LzC
+            beq   :found
+            lda   t1
+            asl
+            tax
+            lda   Sib,x
+            bra   :find
+:found      lda   t1
+            sta   LzWc
+            bra   :next
+:new        lda   LzWc
+            jsr   Emit
+            lda   LzNext
+            cmp   #4096
+            bcs   :full
+            tax                         ; Last[next] = c
+            sep   #$20
+            mx    %10
+            lda   LzC
+            sta   Last,x
+            rep   #$20
+            mx    %00
+            txa
+            asl
+            tax
+            stz   Child,x
+            lda   LzWc
+            asl
+            tay
+            lda   Child,y
+            sta   Sib,x
+            lda   LzNext
+            sta   Child,y
+            inc   LzNext
+            lda   LzW                   ; past the top: one bit wider
+            cmp   #12
+            bcs   :w
+            lda   LzTop
+            cmp   LzNext
+            bcs   :w
+            inc   LzW
+            asl   LzTop
+:w          lda   LzC
+            sta   LzWc
+            jmp   :next
+:full       lda   #$100
+            jsr   Emit
+            jsr   LzReset
+            bra   :w
+:end        lda   LzWc
+            jsr   Emit
+            lda   #$101
+            jsr   Emit
+            lda   NBits
+            beq   :x
+            lda   BitLo
+            jsr   Put
+:x          rts
+
+LzReset     ldx   #0
+:z          stz   Child,x
+            inx
+            inx
+            cpx   #512
+            bcc   :z
+            lda   #9
+            sta   LzW
+            lda   #512
+            sta   LzTop
+            lda   #$102
+            sta   LzNext
+            rts
+
+* Emit: code A, LzW bits wide, after the bits not yet written (BitLo, BitHi:
+* NBits of them); whole bytes to the output.
+Emit        sta   t2
+            stz   t3
+            ldx   NBits
+            beq   :or
+:sh         asl   t2
+            rol   t3
+            dex
+            bne   :sh
+:or         lda   t2
+            ora   BitLo
+            sta   BitLo
+            lda   t3
+            ora   BitHi
+            sta   BitHi
+            lda   NBits
+            clc
+            adc   LzW
+            sta   NBits
+:out        lda   NBits
+            cmp   #8
+            bcc   :done
+            lda   BitLo
+            jsr   Put
+            lda   BitLo                 ; 8 bits on
+            xba
+            and   #$00FF
+            sta   BitLo
+            lda   BitHi
+            xba
+            pha
+            and   #$FF00
+            ora   BitLo
+            sta   BitLo
+            pla
+            and   #$00FF
+            sta   BitHi
+            lda   NBits
+            sec
+            sbc   #8
+            sta   NBits
+            bra   :out
+:done       rts
+
 CpcHw       db    20,4,21,22,6,23,18,2,19,28,24,29,30,0,31,26,25,27,12,5,13,14,7,15,10,3,11
 CpcLvl      db    0,0,0,0,1,1,1,1,1,1,1,1,2,2,2,2
 * 4-bit channel to the MSX2's 8 levels, (n * 14 + 15) / 30, and to 4, (n * 6 + 15) / 30.
@@ -1916,6 +2285,7 @@ PMasks      dw    1,2,4,8
 * Info on format texts
 *-------------------------------------------------------------
 InfoTx      da    FiSvPC1,FiSvPC2,FiSvCPC0,FiSvCPC1,FiSvSC7,FiSvSC8,FiSvMac,FiSvPCX,FiSvPPM
+            da    FiSv3200,FiSvDG
 
 FiSvPC1     asc   '93/Atari ST Degas Elite low resolution (.PC1): 320 x 200 in 16 colors, packed '
             asc   'with PackBits a line and a bit plane at a time, as Degas Elite writes it.',0D
@@ -1978,6 +2348,18 @@ FiSvPPM     asc   '93/Portable Pixmap (.PPM): the plain true color format of Uni
 *-------------------------------------------------------------
 * Variables
 *-------------------------------------------------------------
+FiSv3200    asc   '93/"3200 color" picture: ProDOS type $C1 (PIC), aux type $0002, a color '
+            asc   'table for each of the 200 lines (38400 bytes: the pixels, then the tables, '
+            asc   'each stored last color first), as Brooks pictures are written.',0D
+            asc   'The picture must be in 320 mode, 320 x 200 at most; a smaller one goes at the '
+            asc   'top left, on black. Each line keeps the colors of its own palette./^#0',00
+FiSvDG      asc   '93/DreamGrafix: the format of the DreamGrafix paint program, ProDOS type $C0 '
+            asc   '(PNT), aux type $8005, LZW compressed, with DreamGrafix',27,'s "DreamWorld" '
+            asc   'trailer.',0D
+            asc   'The picture must be in 320 mode, 320 x 200 at most, as DreamGrafix paints; a '
+            asc   'smaller one goes at the top left, on black. It is saved as a 256 color picture: '
+            asc   'its 16 palettes and each line',27,'s control byte./^#0',00
+
 LnY         dw    0
 LnEnd       dw    0
 LinePal     dw    0
@@ -2028,6 +2410,19 @@ PpW         dw    0
 PpH         dw    0
 PpHdr       dw    0
 PpRow       dw    0
+LzI         dw    0
+LzC         dw    0
+LzWc        dw    0
+LzW         dw    0
+LzTop       dw    0
+LzNext      dw    0
+BitLo       dw    0
+BitHi       dw    0
+NBits       dw    0
+TxDW        asc   'DreamWorld'
+Child       ds    8192                  ; LZW: each code's first longer code,
+Sib         ds    8192                  ; the next code with the same prefix,
+Last        ds    4096                  ; and each code's last byte
 HdrBuf      ds    24
 PkBuf       ds    84
 LineB       ds    32

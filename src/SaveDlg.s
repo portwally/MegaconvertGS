@@ -1057,7 +1057,7 @@ SvRecs      da    RecC1,RecC1,RecAPF,RecPack,RecPW,RecIcon,RecIcon,RecRIcon,RecR
             da    RecHex,RecHex,RecHex,RecHex
             da    RecHex,RecHex         ; (Print Shop: fitted to its graphic)
             da    RecHex,RecHex,RecHex,RecHex,RecHex,RecHex,RecHex  ; (SaveMore.s)
-            da    RecHex,RecPNG
+            da    RecHex,RecPNG,RecHex,RecHex
 RecPW       dw    $0005
             db    $04,$04
             dw    0,0

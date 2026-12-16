@@ -281,7 +281,7 @@ FmMems13     =     *
             adrl  FmName13x1
             db    0,0
             dw    54,1,Filt13x1
-NSaves      =     37
+NSaves      =     39
 SaveMems    =     *
             adrl  SvName0
             db    0,0
@@ -394,6 +394,12 @@ SaveMems    =     *
             adrl  SvName36
             db    0,0
             dw    37,1,0
+            adrl  SvName37
+            db    0,0
+            dw    38,1,0
+            adrl  SvName38
+            db    0,0
+            dw    39,1,0
 TyName0     dfb   15
             asc   'Apple II family'
 FmName0x0   dfb   19
@@ -640,6 +646,10 @@ SvName35    dfb   20
             asc   'PC Paintbrush (.PCX)'
 SvName36    dfb   22
             asc   'Portable Pixmap (.PPM)'
+SvName37    dfb   26
+            asc   '$C1,2 "3200 color" picture'
+SvName38    dfb   20
+            asc   '$C0,8005 DreamGrafix'
 * File filters: types (A, B; $FFFF: a list), aux min, max, EOF min, max.
 Filt0x0     dw    $0806,$0000,$FFFF
             adrl  $1FF8,$2100

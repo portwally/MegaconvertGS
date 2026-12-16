@@ -373,10 +373,14 @@ any picture with one palette and <b>Screen 8</b> any picture, stretched over the
 color. A CPC screen's colors go in an OCP Art Studio .PAL file beside it: save it as <code>NAME.SCR</code> and
 <code>NAME.PAL</code> is written too. <b>MacPaint</b> fits the picture to its 576 x 720 page and dithers it in black and white.
 Info on format says what each one needs.</p>
+<p><b>"3200 color" pictures</b> ($C1, aux type $0002) hold a color table for each of the 200 lines; MegaconvertGS writes each
+line with the colors of its own palette. <b>DreamGrafix</b> pictures ($C0, aux type $8005) are packed with LZW, as the DreamGrafix
+paint program writes them, as 256 color pictures (16 palettes). Both take a 320 mode picture, 320 x 200 at most.</p>
 <h2>Which format?</h2>
 <table><tr><th>For</th><th>Use</th></tr>
 <tr><td>Keeping a IIgs picture</td><td>$C0,2 Apple Preferred: compressed, holds any size and every mode.</td></tr>
 <tr><td>Programs that load a raw screen</td><td>$C1 uncompressed screen (32768 bytes).</td></tr>
+<tr><td>DreamGrafix, and programs that show 3200 color pictures</td><td>$C0,8005 DreamGrafix, $C1,2 "3200 color" picture.</td></tr>
 <tr><td>Today's computers</td><td>PNG (lossless), or GIF, TIFF, BMP.</td></tr>
 <tr><td>The Finder</td><td>Finder icon (new file, or added to an icon file).</td></tr>
 <tr><td>HyperCard IIgs, HyperStudio</td><td>Icon resource.</td></tr>

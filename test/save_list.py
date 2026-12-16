@@ -9,8 +9,10 @@ PICTURES = [  # tag, folder and file on the test disk, local file, load format i
     ("MUL", "MCTEST:SMULTI.C1", "build/fixtures/SMULTI.c1", "c1"),         # (16 palettes)
 ]
 FORMATS = ["pw", "icon", "iconadd", "ricon", "riconadd", "hex", "gif", "png", "tiff", "bmp",
-           "pc1", "pc2", "cpc0", "cpc1", "sc7", "sc8", "macpaint", "pcx", "ppm"]
-BYTES = ["pc1", "pc2", "cpc0", "cpc1", "sc7", "sc8", "macpaint", "pcx", "ppm"]   # (compared byte for byte)
+           "pc1", "pc2", "cpc0", "cpc1", "sc7", "sc8", "macpaint", "pcx", "ppm", "3200", "dg"]
+BYTES = ["pc1", "pc2", "cpc0", "cpc1", "sc7", "sc8", "macpaint", "pcx", "ppm",
+         "3200", "dg"]                                  # (compared byte for byte)
+TYPES = {"3200": "C10002", "dg": "C08005"}              # (and their ProDOS types; the others $06)
 # Pictures tried in some formats only (MUL: the formats of SaveMore.s, with several palettes).
 ONLY = {"MUL": BYTES}
 def formats(tag):

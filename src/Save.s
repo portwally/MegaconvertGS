@@ -37,7 +37,7 @@ svLoRes     =     21                    ; (17-20: Apple II HiRes and Double HiRe
 svDLoRes    =     22                    ; 21, 22: LoRes and Double LoRes;
 svDHRBWP    =     26                    ; 23-26: HiRes and Double HiRes packed;
 svPSGS      =     28                    ; 27, 28: Print Shop B & W and IIgs color;
-svMore      =     29                    ; 29-37: SaveMore.s)
+svMore      =     29                    ; 29-39: SaveMore.s)
 
 * SaveFormat: A = format. Out: carry clear, or carry set and A = error.
 SaveFormat  ent
