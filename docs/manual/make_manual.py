@@ -8,7 +8,7 @@ from formats import load_lists, info_texts, ROOT
 
 SHOTS = os.path.join(ROOT, "build", "manual", "shots")
 OUT = os.path.join(ROOT, "build", "manual", "manual.html")
-VERSION = re.search(r"MegaconvertGS (\d+\.\d+)", open(os.path.join(ROOT, "src", "MegaconvertGS.s"), encoding="latin-1").read()).group(1)
+VERSION = re.search(r"MegaconvertGS (\d+(?:\.\d+)+)", open(os.path.join(ROOT, "src", "MegaconvertGS.s"), encoding="latin-1").read()).group(1)
 
 def esc(t): return html.escape(t)
 
