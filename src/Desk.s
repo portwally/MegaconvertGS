@@ -12,6 +12,7 @@
             put   Equates.s
 
 NewTrueL    ext                         ; (SegLib's MakeTrue: not used here)
+MoreInfo    ext                         ; SaveMore.s: the Info texts of saves 29-37
 
 * DeskStart: the Load formats and Save formats windows.
 DeskStart   ent
@@ -473,14 +474,19 @@ InfoLoad    ldx   t3
             bra   Info
 InfoSave    ldx   t3
             lda   |6,x                  ; the save format
-            asl
+            cmp   #29                   ; (29-37: their texts are in SaveMore.s)
+            bcc   :here
+            jsl   MoreInfo
+            bra   InfoX
+:here       asl
             tax
             lda   SaveInfo,x
-Info        sta   t0
+Info        ldx   #^FmtInfo             ; the text (in this segment)
+InfoX       sta   t0
             pha                         ; result: the button
             pea   0                     ; a C string
             PushLong 0                  ; no substitution strings
-            pea   ^FmtInfo              ; the text (in this segment)
+            phx                         ; the text's bank
             lda   t0
             pha
             Tool  _AlertWindow

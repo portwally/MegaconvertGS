@@ -22,6 +22,11 @@
             KND   #$1000
             ALI   None
             LNA   MegaconvertGS
+            ASM   SaveMore.s
+            SNA   SaveMore
+            KND   #$1000
+            ALI   None
+            LNA   MegaconvertGS
             ASM   RemapSeg.s
             SNA   Remap
             KND   #$1000

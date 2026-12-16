@@ -21,6 +21,7 @@
             put   Equates.s
 
 TiffSave    ext
+MoreSave    ext
 svPW        =     4
 svIcon      =     5
 svIconAdd   =     6
@@ -35,7 +36,8 @@ svBMP       =     16                    ; (14, 15: the Babelfish exports, not he
 svLoRes     =     21                    ; (17-20: Apple II HiRes and Double HiRes;
 svDLoRes    =     22                    ; 21, 22: LoRes and Double LoRes;
 svDHRBWP    =     26                    ; 23-26: HiRes and Double HiRes packed;
-svPSGS      =     28                    ; 27, 28: Print Shop B & W and IIgs color)
+svPSGS      =     28                    ; 27, 28: Print Shop B & W and IIgs color;
+svMore      =     29                    ; 29-37: SaveMore.s)
 
 * SaveFormat: A = format. Out: carry clear, or carry set and A = error.
 SaveFormat  ent
@@ -46,14 +48,18 @@ SaveFormat  ent
             stz   outl+2
             stz   ohnd
             stz   ohnd+2
-            sec
+            cmp   #svMore
+            bcc   :here
+            jsl   MoreSave
+            bra   :back
+:here       sec
             sbc   #svPW
             cmp   #svPSGS-svPW+1
             bcs   :bad
             asl
             tax
             jsr   (:kinds,x)
-            stz   DlgOn                 ; (the next save: SaveAsk says)
+:back       stz   DlgOn                 ; (the next save: SaveAsk says)
             plb
             rtl
 :bad        lda   #errUnsupported

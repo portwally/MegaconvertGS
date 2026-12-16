@@ -209,7 +209,7 @@ fmtGR9              =     71
 fmtLoRes            =     72
 fmtDLoRes           =     73
 fmtLast             =     73                 ; (the last format number)
-saveCount           =     29                 ; save numbers 1-28 (but 14, 15: Babelfish)
+saveCount           =     38                 ; save numbers 1-37 (but 14, 15: Babelfish; 29-37: SaveMore.s)
 
 * The True color menu's filters (Filter.s), in menu order
 fxEqualize          =     0
@@ -236,6 +236,11 @@ errNotImpl          =     $FFF7              ; a format listed but not implement
 errCopy             =     $FFF6              ; Copy or Cut: no picture made
 errCancel           =     $FFF5              ; cancelled in a window: no message
 errNoBabel          =     $FFF4              ; Babelfish didn't start (not installed)
+errNeed320          =     $FFF3              ; SaveMore.s: a 320 mode screen with one palette
+errNeed640          =     $FFF2              ;   a 640 mode screen with one palette of 4 colours
+errOnePal           =     $FFF1              ;   one palette
+errScreen           =     $FFF0              ;   at most one screen
+errPCX256           =     $FFEF              ;   PCX: 256 colours at most
 errFont             =     $FF03              ; Font key chart: a damaged font
 
 * Direct page (the application's own)

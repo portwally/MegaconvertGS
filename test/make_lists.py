@@ -80,7 +80,11 @@ EXTRA_SAVES = [(7, "Icon resource (new file)"), (16, "BMP (Windows bitmap)"), (1
                (20, "Apple II Double HiRes b & w"), (21, "Apple II LoRes"), (22, "Apple II Double LoRes"),
                (23, "Apple II HiRes color, packed"), (24, "Apple II HiRes b & w, packed"),
                (25, "Apple II Double HiRes color, packed"), (26, "Apple II Double HiRes b & w, packed"),
-               (27, "Print Shop B & W graphic"), (28, "Print Shop IIgs color graphic")]
+               (27, "Print Shop B & W graphic"), (28, "Print Shop IIgs color graphic"),
+               (29, "Atari ST Degas Elite, 320 mode (.PC1)"), (30, "Atari ST Degas Elite, 640 mode (.PC2)"),
+               (31, "Amstrad CPC Mode 0 (.SCR)"), (32, "Amstrad CPC Mode 1 (.SCR)"),
+               (33, "MSX2 Screen 7 (.SC7)"), (34, "MSX2 Screen 8 (.SC8)"), (35, "MacPaint"),
+               (36, "PC Paintbrush (.PCX)"), (37, "Portable Pixmap (.PPM)")]
 
 types = DATA["computerTypes"]
 assert [t["name"] for t in types] == [n for n, _ in TYPES], "computer types differ"

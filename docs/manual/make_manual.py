@@ -365,8 +365,14 @@ body.append(chapter("saving", "Saving",
 <li>Whether to <b>go on</b> when the format can't hold everything the picture has: 640 mode, several color tables, mixed modes, dithering.</li>
 <li>The format's <b>own options</b>: PNG compression and comments, TIFF Save Options, Hex data's layout, a Finder icon's criteria,
 the Apple II and Print Shop saves' dithering and size.</li></ul>
-<p>With only a true color or monochrome image, a screen image is made first. GIF, PNG, TIFF and BMP are written with square
+<p>With only a true color or monochrome image, a screen image is made first. GIF, PNG, TIFF, BMP and PPM are written with square
 pixels, as the picture looks, for today's computers.</p>
+<p>The formats of other computers keep the picture as it is where they can: <b>Degas Elite</b> and the <b>Amstrad CPC</b> take a
+320 mode screen with one palette (the CPC at half the width), or a 640 mode screen with four colors; <b>MSX2 Screen 7</b> takes
+any picture with one palette and <b>Screen 8</b> any picture, stretched over the MSX2 screen; <b>PCX</b> keeps every pixel and
+color. A CPC screen's colors go in an OCP Art Studio .PAL file beside it: save it as <code>NAME.SCR</code> and
+<code>NAME.PAL</code> is written too. <b>MacPaint</b> fits the picture to its 576 x 720 page and dithers it in black and white.
+Info on format says what each one needs.</p>
 <h2>Which format?</h2>
 <table><tr><th>For</th><th>Use</th></tr>
 <tr><td>Keeping a IIgs picture</td><td>$C0,2 Apple Preferred: compressed, holds any size and every mode.</td></tr>
@@ -377,6 +383,8 @@ pixels, as the picture looks, for today's computers.</p>
 <tr><td>The desktop's background</td><td>Desktop background image INIT (copy it to System.Setup).</td></tr>
 <tr><td>Apple IIe, IIc programs</td><td>Apple II HiRes, Double HiRes, LoRes, Double LoRes (plain or packed).</td></tr>
 <tr><td>Print Shop, Print Shop IIgs</td><td>Print Shop B &amp; W graphic (Apple II), Print Shop IIgs color graphic.</td></tr>
+<tr><td>Other computers</td><td>Atari ST Degas Elite, Amstrad CPC Mode 0 and Mode 1 (with a .PAL file for the colors), MSX2 Screen 7
+and Screen 8, MacPaint, PC Paintbrush (PCX) and Portable Pixmap (PPM).</td></tr>
 <tr><td>Programmers</td><td>Hex data: the picture as assembler or BASIC data.</td></tr></table>
 {img("SAVEINFO", "Info on format explains each save format before you choose it.")}
 """))

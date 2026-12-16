@@ -108,8 +108,13 @@ Apple Preferred ($C0/2), uncompressed screen ($C1), PackBytes ($C0/1), PaintWork
 Finder icon (a new file, or added to one), icon resource (★ a new file, or added to one),
 desktop background image INIT, hex data, GIF, PNG (with compression and comment options),
 TIFF (with SuperConvert's TIFF Save Options), ★ BMP, ★ Apple II HiRes and Double HiRes
-(colour or black & white, plain or ★ packed), ★ Apple II LoRes and Double LoRes and ★ Print Shop
-graphics (Apple II black & white, IIgs colour). GIF, PNG, TIFF and BMP
+(colour or black & white, plain or ★ packed), ★ Apple II LoRes and Double LoRes, ★ Print Shop
+graphics (Apple II black & white, IIgs colour), and pictures for other computers: ★ Atari ST
+Degas Elite (.PC1 in 320 mode, .PC2 in 640 mode with four colours), ★ Amstrad CPC Mode 0 and
+Mode 1 screens (.SCR, half the width, with an OCP Art Studio .PAL file beside it for the
+colours), ★ MSX2 Screen 7 (512 x 212, 16 colours) and Screen 8 (256 x 212, the fixed 256
+colours), ★ MacPaint (fitted to the page and dithered in black & white), ★ PC Paintbrush (.PCX,
+every pixel and colour as it is) and ★ Portable Pixmap (.PPM). GIF, PNG, TIFF, BMP and PPM
 are written with square pixels, as the picture looks. The Apple II screens are fitted to
 280 x 192 (Double HiRes: 140 x 192 colour pixels or 560 x 192 dots; LoRes: 40 x 48
 blocks; Double LoRes: 80 x 48) and dithered in the Apple II colours; HiRes colour works

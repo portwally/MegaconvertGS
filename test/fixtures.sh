@@ -38,5 +38,6 @@ PY
 "$SC4" remap "$F/scene.bmp" "$F/S320.pw" > /dev/null
 "$SC4" remap "$F/scene.bmp" "$F/S640.apf" --mode 640d --palette calc > /dev/null
 "$SC4" remap "$F/scene.bmp" "$F/S640.c1" --mode 640d --palette calc > /dev/null
+"$SC4" remap "$F/scene.bmp" "$F/SMULTI.c1" --mode multi > /dev/null    # (16 palettes: save.sh)
 "$SC4" remap "$F/scene.bmp" "$F/S320.png" > /dev/null
 ls -la "$F" | awk 'NR>1{print $5, $9}'

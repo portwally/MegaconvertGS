@@ -281,7 +281,7 @@ FmMems13     =     *
             adrl  FmName13x1
             db    0,0
             dw    54,1,Filt13x1
-NSaves      =     28
+NSaves      =     37
 SaveMems    =     *
             adrl  SvName0
             db    0,0
@@ -367,6 +367,33 @@ SaveMems    =     *
             adrl  SvName27
             db    0,0
             dw    28,1,0
+            adrl  SvName28
+            db    0,0
+            dw    29,1,0
+            adrl  SvName29
+            db    0,0
+            dw    30,1,0
+            adrl  SvName30
+            db    0,0
+            dw    31,1,0
+            adrl  SvName31
+            db    0,0
+            dw    32,1,0
+            adrl  SvName32
+            db    0,0
+            dw    33,1,0
+            adrl  SvName33
+            db    0,0
+            dw    34,1,0
+            adrl  SvName34
+            db    0,0
+            dw    35,1,0
+            adrl  SvName35
+            db    0,0
+            dw    36,1,0
+            adrl  SvName36
+            db    0,0
+            dw    37,1,0
 TyName0     dfb   15
             asc   'Apple II family'
 FmName0x0   dfb   19
@@ -595,6 +622,24 @@ SvName26    dfb   24
             asc   'Print Shop B & W graphic'
 SvName27    dfb   29
             asc   'Print Shop IIgs color graphic'
+SvName28    dfb   37
+            asc   'Atari ST Degas Elite, 320 mode (.PC1)'
+SvName29    dfb   37
+            asc   'Atari ST Degas Elite, 640 mode (.PC2)'
+SvName30    dfb   25
+            asc   'Amstrad CPC Mode 0 (.SCR)'
+SvName31    dfb   25
+            asc   'Amstrad CPC Mode 1 (.SCR)'
+SvName32    dfb   20
+            asc   'MSX2 Screen 7 (.SC7)'
+SvName33    dfb   20
+            asc   'MSX2 Screen 8 (.SC8)'
+SvName34    dfb   8
+            asc   'MacPaint'
+SvName35    dfb   20
+            asc   'PC Paintbrush (.PCX)'
+SvName36    dfb   22
+            asc   'Portable Pixmap (.PPM)'
 * File filters: types (A, B; $FFFF: a list), aux min, max, EOF min, max.
 Filt0x0     dw    $0806,$0000,$FFFF
             adrl  $1FF8,$2100

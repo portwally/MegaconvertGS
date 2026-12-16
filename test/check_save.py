@@ -1,11 +1,12 @@
 # Checks the files MegaconvertGS saved in the emulator (test/save.sh) against GS Remap's
 # save formats (test/sc4save): Finder icons byte for byte, icon resources resource for
 # resource, PaintWorks by its contents (packing may differ), hex data line for line, and
-# GIF, PNG and TIFF pixel for pixel, BMP against GS Remap's PNG of the picture. Where GS Remap refuses a picture, so must MegaconvertGS.
+# GIF, PNG and TIFF pixel for pixel, BMP against GS Remap's PNG of the picture, and the
+# formats of SaveMore.s (Degas Elite, CPC with its .PAL, MSX2, MacPaint, PCX, PPM) byte for byte. Where GS Remap refuses a picture, so must MegaconvertGS.
 import os, sys, subprocess, re, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pngread import read_png
-from save_list import PICTURES, FORMATS, out
+from save_list import PICTURES, FORMATS, BYTES, formats, out
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 res = os.path.join(root, "build", "test", "results")
@@ -55,7 +56,7 @@ def pixels(path, kind):
 
 ok = True
 for tag, disk, local, fid in PICTURES:
-    for fmt in FORMATS:
+    for fmt in formats(tag):
         name = out(tag, fmt)
         if fmt == "bmp":                       # (GS Remap saves no BMP: the picture must
             entry = log.get((fmt, name), "not tried")    # be its PNG's, pixel for pixel)
@@ -102,6 +103,14 @@ for tag, disk, local, fid in PICTURES:
                 got = ours(name)
                 if got[:0x222] != want[:0x222]: problems.append("header differs")
                 elif unpackbytes(got[0x222:]) != unpackbytes(want[0x222:]): problems.append("picture differs")
+            elif fmt in BYTES:
+                got = ours(name) or b""
+                if got != want:
+                    at = next((i for i, (a, b) in enumerate(zip(got, want)) if a != b), min(len(got), len(want)))
+                    problems.append(f"differs from byte {at} ({len(got)} / {len(want)} bytes)")
+                if fmt in ("cpc0", "cpc1"):
+                    if ours(name + ".PAL") != open(ref + ".PAL", "rb").read(): problems.append(".PAL differs")
+                note = f"{len(want)} bytes, the same" + (" (and the .PAL)" if fmt in ("cpc0", "cpc1") else "")
             elif fmt == "hex":
                 got = ours(name).replace(b"\r", b"\n")
                 if got != want: problems.append("text differs")

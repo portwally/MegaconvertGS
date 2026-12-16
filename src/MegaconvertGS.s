@@ -2230,7 +2230,9 @@ SaveAs      cmp   #14                   ; (the Babelfish exports: to the
             lda   outl+2
             sta   WLen+2
             jsr   WriteFile
-            php
+            bcs   :wrote
+            jsr   SavePal               ; (an Amstrad CPC screen: its .PAL too)
+:wrote      php
             pha
             ldx   #OutHand
             lda   ohnd
@@ -2247,6 +2249,121 @@ SaveAs      cmp   #14                   ; (the Babelfish exports: to the
             jsl   SaveDone
             pla
             plp
+            rts
+
+* SavePal: after an Amstrad CPC screen (SaveMore.s left its .PAL file at ipg,
+* opal bytes), the .PAL file beside it: NAME.SCR gives NAME.PAL, any other
+* name has .PAL added. Out: carry clear, or carry set and A = GS/OS error.
+SavePal     lda   SvCode
+            cmp   #31
+            bcc   :nothing
+            cmp   #33
+            bcs   :nothing
+            lda   opal
+            bne   :go
+:nothing    clc
+            rts
+:go
+            lda   PathPtr
+            sta   p0
+            lda   PathPtr+2
+            sta   p0+2
+            lda   [p0]                  ; room for ".PAL"?
+            cmp   #250
+            bcs   :nothing
+            sta   t1
+            inc                         ; a copy of the name
+            inc
+            sta   t0
+            ldy   #0
+:copy       lda   [p0],y
+            sta   IpiPath,y
+            iny
+            iny
+            cpy   t0
+            bcc   :copy
+            lda   t1                    ; ends in ".SCR"?
+            cmp   #5
+            bcc   :add
+            tay
+            iny                         ; (the last character)
+            ldx   #6
+:end        lda   IpiPath,y
+            and   #$00FF
+            cpx   #0
+            beq   :dot
+            and   #$00DF
+:dot        cmp   PalScr,x
+            bne   :add
+            dey
+            dex
+            dex
+            bpl   :end
+            lda   t1                    ; yes: its ".SCR" becomes ".PAL" (in its case)
+            sec
+            sbc   #4
+            sta   t1
+            tay
+            lda   IpiPath+3,y           ; (lower case if the S was)
+            and   #$0020
+            sta   t0
+            bra   :pal
+:add        stz   t0                    ; no: ".PAL" added
+:pal        ldy   t1
+            iny
+            iny
+            lda   #'.'
+            sep   #$20
+            mx    %10
+            sta   IpiPath,y
+            rep   #$20
+            mx    %00
+            iny
+            ldx   #0
+:p          lda   PalPal,x
+            ora   t0
+            sep   #$20
+            mx    %10
+            sta   IpiPath,y
+            rep   #$20
+            mx    %00
+            iny
+            inx
+            inx
+            cpx   #6
+            bcc   :p
+            lda   t1
+            clc
+            adc   #4
+            sta   IpiPath
+            lda   PathPtr               ; written like the picture's own file
+            pha
+            lda   PathPtr+2
+            pha
+            lda   #IpiPath
+            sta   PathPtr
+            lda   #^IpiPath
+            sta   PathPtr+2
+            lda   #$0006
+            sta   WType
+            stz   WAux
+            stz   WAux+2
+            lda   ipg
+            sta   WData
+            lda   ipg+2
+            sta   WData+2
+            lda   opal
+            sta   WLen
+            stz   WLen+2
+            jsr   WriteFile
+            tax
+            pla
+            sta   PathPtr+2
+            pla
+            sta   PathPtr
+            txa
+            rts
+:none       clc
             rts
 
 SvCode      dw    0
@@ -2642,9 +2759,19 @@ AboutText   asc   '93/MegaconvertGS 1.6.1',0D,'An image converter for the Apple 
 TxtProblem  asc   '52/The file could not be read or saved (error ',00
 TxtProblemEnd asc ')./^#0',00
 ErrCodes    dw    errNotPicture,errUnsupported,errTooBig,errCorrupt,$0201
-            dw    errPW640,errIcon640,errIconBig,errIconRes,errNotImpl,errCopy,errFont,errNoBabel,0
+            dw    errPW640,errIcon640,errIconBig,errIconRes,errNotImpl,errCopy,errFont,errNoBabel
+            dw    errNeed320,errNeed640,errOnePal,errScreen,errPCX256,0
 ErrTexts    da    MsgNotPic,MsgUnsup,MsgBig,MsgCorrupt,MsgMemory
             da    MsgPW640,MsgIcon640,MsgIconBig,MsgIconRes,MsgNotImpl,MsgCopy,MsgFont,MsgNoBabel
+            da    MsgNeed320,MsgNeed640,MsgOnePal,MsgScreen,MsgPCX256
+MsgNeed320  asc   '52/This format holds a 320 mode screen with one palette, at most 320 x 200. '
+            asc   'Remap the picture to 320 mode first./^#0',00
+MsgNeed640  asc   '52/This format holds a 640 mode screen with one palette of 4 colors (640 mode, '
+            asc   'not 640 dither mode), at most 640 x 200. Remap the picture to 640 mode first./^#0',00
+MsgOnePal   asc   '52/This format holds a picture with one palette of 16 colors, and this one uses '
+            asc   'several. Remap it with one palette first./^#0',00
+MsgScreen   asc   '52/This format holds at most one screen (320 or 640 x 200)./^#0',00
+MsgPCX256   asc   '52/PCX holds 256 colors at most, and this picture has more. Remap it first./^#0',00
 MsgNotPic   asc   '52/This file is not a picture MegaconvertGS can read./^#0',00
 MsgUnsup    asc   '52/This kind of picture can',27,'t be read yet./^#0',00
 MsgBig      asc   '52/The picture is too large (at most 4096 x 4096 pixels, JPEG 2048 wide)./^#0',00
@@ -2750,6 +2877,13 @@ IdO50   asc   'tiff',00
 SaveIds     da    0,IdC1,IdAPF,IdPacked,IdPW,SiIcon,SiIconAdd,SiRIcon,SiRIconAdd,SiHex,IdGIF,IdPNG,IdO50
             da    SiDesk,IdBFTrue,IdBFPix,IdBMP,IdHGR,IdHGRBW,IdDHR,IdDHRBW,IdLoRes,IdDLoRes
             da    SiHGRP,SiHGRBWP,SiDHRP,SiDHRBWP,IdPSBW,IdPSGS
+            da    SiPC1,SiPC2,IdCPC0,IdCPC1,SiSC7,SiSC8,SiMac,IdO42,SiPPM
+SiPC1       asc   'pc1',00
+SiPC2       asc   'pc2',00
+SiSC7       asc   'sc7',00
+SiSC8       asc   'sc8',00
+SiMac       asc   'macpaint',00
+SiPPM       asc   'ppm',00
 SiHGRP      asc   'hgrp',00
 SiHGRBWP    asc   'hgrbwp',00
 SiDHRP      asc   'dhrp',00
