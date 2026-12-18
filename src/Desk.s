@@ -13,6 +13,7 @@
 
 NewTrueL    ext                         ; (SegLib's MakeTrue: not used here)
 MoreInfo    ext                         ; SaveMore.s: the Info texts of saves 29-37
+MoreLdInfo  ext                         ; (and of load formats from fmtPSPanel on)
 
 * DeskStart: the Load formats and Save formats windows.
 DeskStart   ent
@@ -468,7 +469,11 @@ DeskSaveFmt ent
 * FormatInfo.s.
 InfoLoad    ldx   t3
             lda   |6,x                  ; the load format
-            asl
+            cmp   #fmtPSPanel           ; (from fmtPSPanel on: in SaveMore.s)
+            bcc   :here
+            jsl   MoreLdInfo
+            bra   InfoX
+:here       asl
             tax
             lda   FmtInfo,x
             bra   Info

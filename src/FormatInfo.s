@@ -6,7 +6,7 @@
 *
 * FmtInfo: by load format number (fmtC1 = 1 ... fmtTIFF = 50, 51
 * unused, 52 Works of Art, 53-54 the Babelfish imports, then
-* MegaconvertGS's own);
+* MegaconvertGS's own, up to fmtDLoRes; the later ones are in SaveMore.s);
 * entry 0 is the SuperHiRes entry, which reads any $C0 or $C1
 * picture. SaveInfo: by save number (1 $C1 screen ... 12 TIFF,
 * 13 the desktop INIT, 14-15 the Babelfish exports, then more);
@@ -228,8 +228,8 @@ FiDG        asc   '93/DreamGrafix: pictures from the DreamGrafix paint program, 
 
 FiDG3200    asc   '93/DreamGrafix "3200 color": the DreamGrafix kind with its own palette on each '
             asc   'of the 200 lines, ProDOS type $C0 (PNT), aux type $8005, LZW compressed.',0D
-            asc   'It becomes a 320 x 200 true color picture, remapped to 320 mode. Remap',27
-            asc   's multipalette mode keeps more of its colors./^#0',00
+            asc   'Loaded as it is, with every line',27,'s palette, which View full screen '
+            asc   'shows./^#0',00
 
 FiAST       asc   '93/AST picture data: a full color picture from VisionEffects, the software of '
             asc   'AST',27,'s VisionPlus video digitizer, saved as picture data from 320 mode: '
@@ -244,13 +244,15 @@ FiCEyes     asc   '93/ComputerEyes GS raw data: a full color capture from the Co
 Fi3200      asc   '93/"3200 color" picture: 320 mode pixels followed by a color table for each of '
             asc   'the 200 lines, 38400 bytes, ProDOS type $C1 (PIC), aux type $0002, called '
             asc   'Brooks format after John Brooks. Special viewers show them, changing the '
-            asc   'palette on every line.',0D,'It becomes a 320 x 200 true color picture, '
-            asc   'remapped to 320 mode./^#0',00
+            asc   'palette on every line.',0D
+            asc   'Loaded as it is, with every line',27,'s palette, which View full screen '
+            asc   'shows./^#0',00
 
 Fi3200C     asc   '93/"3200 color" picture, compressed: two packed kinds are read: .3201 files '
             asc   '(an APP header, the 200 color tables, then the pixels packed with PackBytes) '
-            asc   'and a run coded kind with a 7-byte header.',0D,'It becomes a 320 x 200 true '
-            asc   'color picture, remapped to 320 mode./^#0',00
+            asc   'and a run coded kind with a 7-byte header.',0D
+            asc   'Loaded as it is, with every line',27,'s palette, which View full screen '
+            asc   'shows./^#0',00
 
 FiPWGold    asc   '93/PaintWorks Gold 640 mode: PaintWorks Gold saves 640 mode pictures with 320 '
             asc   'mode headers, in all of its formats, so other programs show them at half width '

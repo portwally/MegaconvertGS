@@ -28,7 +28,13 @@ segment includes.
   (JPEG baseline and progressive: a progressive picture's coefficients are kept block by
   block while its scans add to them, and turned into pixels at the end)
 - `src/Apple.s`: Apple II and IIgs formats (a segment of its own), with `src/WOA.s`
-  (Works of Art pages, as monochrome images) and `src/Glyphs.s`, the Apple II character
+  (Works of Art pages, as monochrome images), `src/PSPanel.s` (Print Shop IIgs full
+  panels, load format 74: type $F8, aux type $C324; byte 0 says which colour planes
+  follow, bit k for the graphic's colour code k; then the planes, 364 rows of 55 bytes
+  each, as one PackBits stream whose $80 packet is a 16-bit count and a byte; the codes
+  of overlapping planes are ORed, as the inks print, and the 440 x 364 dots become a
+  true colour picture in the standard 320 mode colours; its Info on format text is in
+  `src/SaveMore.s`, as Desk had no room) and `src/Glyphs.s`, the Apple II character
   set drawn from the Print Char 21 font by Kreative Software (`test/glyphs.swift`)
 - `src/Other.s` with `src/OtherPC.s`, `src/TIFF.s`, `src/TGA.s`, `src/PICT.s`, `src/ZX.s`,
   `src/MSX.s`, `src/CPC.s` and `src/Atari8.s`: the other computers' formats (a segment of

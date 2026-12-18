@@ -83,4 +83,14 @@ else:
     problem = f"{n} pixels differ" if n else None
 report("... every line's palette, as GS Remap reads it", problem)
 report("... View full screen with every line's palette", None if answer("VIEW3200 10").startswith("ok, late $0000") else answer("VIEW3200 10"))
+# Print Shop IIgs full panels ($F8/$C324): 440 x 364 true colour pictures, by type or chosen.
+for cmd, res_name, exp, what in (("LOAD *:MCA2MORE:PANEL3", "PANEL3.R", "PANEL3", "Print Shop IIgs full panel, 3 planes: Open knows it"),
+                                 ("LOAD *:MCA2MORE:PANEL7", "PANEL7.R", "PANEL7", "... 7 planes: Open knows it"),
+                                 ("LOAD AS pspanel *:MCA2MORE:PANEL7.BIN", "PANEL7B.R", "PANEL7", "... a BIN file, chosen as one")):
+    a = answer(cmd)
+    report(what, None if a.startswith("ok, format $004A, size $01B8 $016C") else a)
+    want = open(os.path.join(fixdir, exp + ".EXP"), "rb").read()
+    got = out.get(res_name)
+    report("... every dot in its inks' colour",
+           None if got == want else "missing" if got is None else f"{sum(got[i:i+3] != want[i:i+3] for i in range(0, len(want), 3))} pixels differ")
 sys.exit(0 if ok else 1)

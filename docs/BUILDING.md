@@ -184,6 +184,9 @@ byte) or against a model written from SuperConvert's documented behaviour:
 - `a2more` loads LZ4FH-packed HiRes (`test/make_a2more.py` packs it as fhpack does),
   Double HiRes .BIN + .AUX pairs, bmp2dhr's .DHR and .DHM pieces, an .A2FM file and a
   320 x 200 PPM, each compared with the same picture's plain file loaded as before.
+  And two Print Shop IIgs full panels it packs itself (3 and 7 colour planes, runs over
+  row ends and a long $80 run), opened by type and chosen as one, compared pixel for
+  pixel with its own decoder's colours.
 - `babel` installs Babelfish on the test disk (Seven Hills' freeware archive,
   `babelfish.bxy` from speccie.uk, in `build/babelfish/` or `~/Downloads/`, or named by
   `BABELFISH`; without it the suite is skipped; `nulib2` unpacks it) and imports and

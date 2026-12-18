@@ -72,6 +72,37 @@ MoreInfo    ent
             plb
             rtl
 
+* MoreLdInfo: A = load format (fmtPSPanel on). Out: A = its Info on format
+* text, X = the text's bank.
+MoreLdInfo  ent
+            phb
+            phk
+            plb
+            sec
+            sbc   #fmtPSPanel
+            asl
+            tax
+            lda   LdInfoTx,x
+            tay
+            phk
+            sep   #$20
+            mx    %10
+            pla
+            rep   #$20
+            mx    %00
+            and   #$00FF
+            tax
+            tya
+            plb
+            rtl
+
+LdInfoTx    da    FiPSPanel
+FiPSPanel   asc   '93/Print Shop IIgs full panel: a picture as large as a panel of a Print Shop '
+            asc   'IIgs page, ProDOS type $F8, aux type $C324: 440 x 364 dots in up to 7 colors '
+            asc   'and white, a plane for each color it uses, packed with PackBits.',0D
+            asc   'Loaded as a 440 x 364 true color picture in the colors of Print Shop IIgs '
+            asc   'graphics. Open takes a file of that type this way./^#0',00
+
 *-------------------------------------------------------------
 * The picture
 *-------------------------------------------------------------

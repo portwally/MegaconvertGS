@@ -168,9 +168,11 @@ DecodeFile  jsr   ClearScreen
             rts
 
 * DecodeForced: reads the file as format A (ForceFmt).
-DecodeForced cmp  #fmtWOA              ; (Works of Art: the Apple segment)
+DecodeForced cmp  #fmtWOA              ; (Works of Art, Print Shop IIgs full
+            beq   :apple                ; panels: the Apple segment)
+            cmp   #fmtPSPanel
             bne   :notWOA
-            jmp   CallApple
+:apple      jmp   CallApple
 :notWOA     cmp   #fmtTGA               ; (TGA, PICT: the Other segment)
             bcc   :notNew
             cmp   #fmtLast+1

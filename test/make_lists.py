@@ -18,9 +18,9 @@ S, C, SC, M = 1, 2, 3, 4      # icons: screen, true color, both, monochrome
 TYPES = [
     ("Apple II family", [("fmtHGRBW", S), ("fmtHGR", S), ("fmtDHRBW", S), ("fmtDHR", S),
         ("fmtPSBW", S), ("51", S), ("fmtTScan", C), ("52", M), ("fmtTDM40", S), ("fmtTDM80", S)]),
-    ("Apple IIgs specific", [("0", S), ("fmtC1", S), ("fmtDG", S), ("fmtDG3200", C), ("fmtPWGold", S),
-        ("fmtPSGS", S), ("fmtCGT", S), ("fmtIcon", S), ("fmtAST", C), ("fmtCEyes", C), ("fmt3200", C),
-        ("fmt3200C", C)]),
+    ("Apple IIgs specific", [("0", S), ("fmtC1", S), ("fmtDG", S), ("fmtDG3200", S), ("fmtPWGold", S),
+        ("fmtPSGS", S), ("fmtCGT", S), ("fmtIcon", S), ("fmtAST", C), ("fmtCEyes", C), ("fmt3200", S),
+        ("fmt3200C", S)]),
     # (high resolution Atari pictures become true color pictures here, monochrome
     # images in SuperConvert)
     ("Atari ST", [("fmtDegas", SC), ("fmtDegasE", SC), ("fmtNeo", SC), ("fmtTiny", SC), ("fmtSPU", C),
@@ -42,7 +42,8 @@ EXTRA_FORMATS = {"Commodore 64/128": [("fmtArtSt", S, "Art Studio, Interpaint hi
                  "Computer-independent": [("fmtTIFF", C, "TIFF (Tagged Image File Format)"),
                                           ("fmtTGA", C, "Truevision Targa (.TGA)")],
                  "Macintosh": [("fmtPICT", C, "QuickDraw picture (PICT)")],
-                 "Apple II family": [("fmtLoRes", S, "LoRes (40 x 48)"), ("fmtDLoRes", S, "Double LoRes (80 x 48)")]}
+                 "Apple II family": [("fmtLoRes", S, "LoRes (40 x 48)"), ("fmtDLoRes", S, "Double LoRes (80 x 48)")],
+                 "Apple IIgs specific": [("fmtPSPanel", C, "Print Shop IIgs full panel")]}
 EXTRA_FILTERS = {"fmtTIFF": bytes.fromhex("000000000000060400000000080000000000ff000000ffff"),
                  "fmtTGA": bytes.fromhex("000000000000060400000000120000000000ff000000ffff"),
                  "fmtPICT": bytes.fromhex("0000000000000604000000000a0000000000ff000000ffff")}
@@ -74,6 +75,7 @@ EXTRA_FILTERS["fmtFLI"] = bytes.fromhex("000000000000060400000000" + "01440000" 
 EXTRA_FILTERS["fmtAmica"] = bytes.fromhex("000000000000060400000000" + "04000000" + "13270000" + "0000ffff")
 EXTRA_FILTERS["fmtLoRes"] = bytes.fromhex("000000000000060400000000" + "f8030000" + "00040000" + "0000ffff")
 EXTRA_FILTERS["fmtDLoRes"] = bytes.fromhex("000000000000060400000000" + "f8070000" + "00080000" + "0000ffff")
+EXTRA_FILTERS["fmtPSPanel"] = bytes.fromhex("000000000000f8f800000000" + "02000000" + "ffff0f00" + "24c324c3")
 EXTRA_FILTERS["fmtZX"] = bytes.fromhex("000000000000060400000000" + "00180000" + "001b0000" + "0000ffff")
 EXTRA_SAVES = [(7, "Icon resource (new file)"), (16, "BMP (Windows bitmap)"), (17, "Apple II HiRes color"),
                (18, "Apple II HiRes black & white"), (19, "Apple II Double HiRes color"),

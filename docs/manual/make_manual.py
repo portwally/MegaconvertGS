@@ -425,7 +425,10 @@ bytes. Print Shop keeps them on DOS 3.3 disks, so copy them to a ProDOS disk to 
 saving (ProDOS type $06, aux type $5800, 576 bytes, as Print Shop writes them).</li>
 <li><b>Print Shop IIgs color graphic</b>: eight colors (white, blue, red, purple, yellow, green, orange and black), ProDOS type
 $F8, aux type $C323, 1716 bytes, as on Print Shop IIgs's own disks. The built-in libraries GRAPHIC.CGT0 to CGT7 open too (their
-first graphic).</li></ul>
+first graphic).</li>
+<li><b>Print Shop IIgs full panel</b>: a picture as large as a panel of a Print Shop IIgs page, 440 x 364 dots in the same
+colors, ProDOS type $F8, aux type $C324, as on the Print Shop IIgs Graphics Library disks (their FULL.PANEL folders). It opens
+as a true color picture (Open knows it by its type), to convert or save in any other format.</li></ul>
 <p>Saving fits the picture to 88 x 52 dots on white paper and dithers it, with the same options as the Apple II saves (in the
 <b>Print Shop save options</b> window): dark places print in black and white, and a color graphic takes the closest of its eight
 colors. A Print Shop graphic you opened saves back unchanged.</p>

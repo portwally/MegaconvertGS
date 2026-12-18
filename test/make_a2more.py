@@ -185,4 +185,55 @@ save("PBBADREF", bad + bytes(8192 - len(bad)), "060000")
 save("SHORT.HGR", hgr[:8000], "080000"); save("SHORTREF", hgr[:8000] + bytes(192), "060000")
 save("SHORT.DHR", dhr[:16000], "080000"); save("SHORTDREF", dhr[:16000] + bytes(384), "060000")
 
+# Print Shop IIgs full panels ($F8/$C324): byte 0 the planes there (bit k: colour code k),
+# then the planes, 364 rows of 55 bytes each, packed as one stream with PackBits ($80: a
+# 16-bit count and a byte). Expected: RGB in the standard 320 mode colours, codes ORed.
+def panel_pack(d):
+    o, i = bytearray(), 0
+    while i < len(d):
+        n = 1
+        while i + n < len(d) and d[i + n] == d[i] and n < 0xFFFF: n += 1
+        if n > 128: o += bytes((0x80, n & 255, n >> 8, d[i])); i += n
+        elif n >= 3: o += bytes((257 - n, d[i])); i += n
+        else:
+            j = i
+            while j < len(d) and j - i < 128 and not (j + 2 < len(d) and d[j] == d[j + 1] == d[j + 2]): j += 1
+            o += bytes((j - i - 1,)) + d[i:j]; i = j
+    return bytes(o)
+def panel_unpack(c):                              # (the decoder, to check the encoder)
+    o, i = bytearray(), 1
+    while i < len(c):
+        n = c[i]; i += 1
+        if n < 128: o += c[i:i + n + 1]; i += n + 1
+        elif n > 128: o += c[i:i + 1] * (257 - n); i += 1
+        else: o += c[i + 2:i + 3] * (c[i] | c[i + 1] << 8); i += 3
+    return bytes(o)
+PANEL_RGB = [(255, 255, 255), (0, 0, 255), (221, 0, 0), (119, 34, 204), (255, 255, 0), (0, 238, 0),
+             (255, 119, 0), (0, 0, 0)]
+def panel(name, mask):
+    codes = [k for k in range(1, 8) if mask >> k & 1]
+    planes = []
+    for n, k in enumerate(codes):
+        p = bytearray(55 * 364)
+        for y in range(364):                       # (shapes, runs over row ends, noise)
+            for x in range(55):
+                if (x * 7 + y // 3 + n * 11) % (9 + n) < 3: p[y * 55 + x] = 0xFF
+                elif (x + y + n) % 17 == 0: p[y * 55 + x] = rnd.randrange(256)
+        p[300 * 55 + 7:340 * 55 + 3] = bytes(40 * 55 - 4)  # (a long run: $80, over row ends)
+        planes.append(p)
+    data = bytes((mask,)) + panel_pack(b"".join(planes))
+    assert panel_unpack(data) == b"".join(planes)
+    save(name, data, "F8C324")
+    rgb = bytearray()
+    for y in range(364):
+        for x in range(440):
+            c = 0
+            for k, p in zip(codes, planes):
+                if p[y * 55 + x // 8] >> (7 - x % 8) & 1: c |= k
+            rgb += bytes(PANEL_RGB[c])
+    open(os.path.join(out, name + ".EXP"), "wb").write(rgb)
+panel("PANEL3", 0xC2)                              # (blue, orange, black: as AWARD)
+panel("PANEL7", 0xFE)                              # (all seven)
+save("PANEL7.BIN", open(os.path.join(out, "PANEL7"), "rb").read(), "060000")
+
 open(os.path.join(fix, "a2more.types"), "w").write("".join(f"{n} {t}\n" for n, t in types))

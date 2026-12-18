@@ -212,7 +212,8 @@ fmtGR8              =     70
 fmtGR9              =     71
 fmtLoRes            =     72
 fmtDLoRes           =     73
-fmtLast             =     73                 ; (the last format number)
+fmtPSPanel          =     74
+fmtLast             =     74                 ; (the last format number)
 saveCount           =     40                 ; save numbers 1-39 (but 14, 15: Babelfish; 29-39: SaveMore.s)
 
 * The True color menu's filters (Filter.s), in menu order

@@ -50,7 +50,7 @@ TypeMems    =     *
             dw    13,0,0
 * Each type's formats: where its members are, how many.
 TypeFmts    da    FmMems0,FmMems1,FmMems2,FmMems3,FmMems4,FmMems5,FmMems6,FmMems7,FmMems8,FmMems9,FmMems10,FmMems11,FmMems12,FmMems13
-TypeCount   dw    11,12,6,1,7,5,5,3,3,3,4,1,9,2
+TypeCount   dw    11,13,6,1,7,5,5,3,3,3,4,1,9,2
 FmMems0     =     *
             adrl  FmName0x0
             db    $80,0
@@ -97,7 +97,7 @@ FmMems1     =     *
             dw    fmtDG,1,Filt1x2
             adrl  FmName1x3
             db    0,0
-            dw    fmtDG3200,2,Filt1x3
+            dw    fmtDG3200,1,Filt1x3
             adrl  FmName1x4
             db    0,0
             dw    fmtPWGold,1,Filt1x4
@@ -118,10 +118,13 @@ FmMems1     =     *
             dw    fmtCEyes,2,Filt1x9
             adrl  FmName1x10
             db    0,0
-            dw    fmt3200,2,Filt1x10
+            dw    fmt3200,1,Filt1x10
             adrl  FmName1x11
             db    0,0
-            dw    fmt3200C,2,Filt1x11
+            dw    fmt3200C,1,Filt1x11
+            adrl  FmName1x12
+            db    0,0
+            dw    fmtPSPanel,2,Filt1x12
 FmMems2     =     *
             adrl  FmName2x0
             db    $80,0
@@ -450,6 +453,8 @@ FmName1x10  dfb   33
             asc   '"3200 color" uncompressed picture'
 FmName1x11  dfb   31
             asc   '"3200 color" compressed picture'
+FmName1x12  dfb   26
+            asc   'Print Shop IIgs full panel'
 TyName2     dfb   8
             asc   'Atari ST'
 FmName2x0   dfb   24
@@ -707,6 +712,8 @@ Filt1x10    dw    $C106,$0000,$FFFF
             adrl  $9600,$9700
 Filt1x11    dw    $C0C0,$3200,$3200
             adrl  $100,$99999
+Filt1x12    dw    $F8F8,$C324,$C324
+            adrl  $2,$FFFFF
 Filt2x0     dw    $0406,$0000,$FFFF
             adrl  $7D22,$8000
 Filt2x1     dw    $0406,$0000,$FFFF

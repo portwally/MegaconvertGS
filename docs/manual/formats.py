@@ -79,6 +79,11 @@ def info_texts():
     for k, label in enumerate(re.findall(r"\w+", re.sub(r"\bda\b", "", m.group(1)))):
         t = merlin_strings(labelled_text(more, label))
         sav[29 + k] = re.sub(r"/\^#0$", "", re.sub(r"^\d\d/", "", t))
+    # Load formats from fmtPSPanel (74) on: theirs too (LdInfoTx).
+    m = re.search(r"^LdInfoTx\s+da\s+(.*?)\n(?!\s+da\s)", more, re.M | re.S)
+    for k, label in enumerate(re.findall(r"\w+", re.sub(r"\bda\b", "", m.group(1)))):
+        t = merlin_strings(labelled_text(more, label))
+        fmt[74 + k] = re.sub(r"/\^#0$", "", re.sub(r"^\d\d/", "", t))
     return fmt, sav
 
 if __name__ == "__main__":

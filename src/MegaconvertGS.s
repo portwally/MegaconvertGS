@@ -2902,7 +2902,7 @@ FmtIds      da    0,IdC1,IdAPF,IdPacked,IdPW,IdBMP,IdGIF,IdPNG,IdJPEG
             da    IdO43,IdO44,IdO45,IdO46,IdO47,IdO48,IdO49,IdO50
             da    IdNone,IdWOA,IdBFTrue,IdBFPix,IdTGA,IdPICT   ; (51: none)
             da    IdZX,IdMS2,IdMS5,IdMS7,IdMS8,IdArtSt,IdAAS,IdCPC0,IdCPC1,IdCPC2
-            da    IdFLI,IdAmica,IdMIC,IdGR8,IdGR9,IdLoRes,IdDLoRes
+            da    IdFLI,IdAmica,IdMIC,IdGR8,IdGR9,IdLoRes,IdDLoRes,IdPSPanel
 IdNone      asc   '-',00
 IdBFTrue    asc   'bftrue',00           ; (53, 54: the Babelfish imports;
 IdBFPix     asc   'bfpix',00            ;   14, 15: its exports)
@@ -2925,6 +2925,7 @@ IdGR8       asc   'gr8',00
 IdGR9       asc   'gr9',00
 IdLoRes     asc   'lores',00
 IdDLoRes    asc   'dlores',00
+IdPSPanel   asc   'pspanel',00
 IdWOA       asc   'woa',00
 IdC1        asc   'c1',00
 IdAPF       asc   'apf',00

@@ -32,8 +32,12 @@ DecodeApple ent
             jsr   Detect
             bcs   :out
             cmp   #fmtWOA               ; (Works of Art: WOA.s)
-            bne   :table
+            bne   :panel
             jsr   LoadWOA
+            bra   :out
+:panel      cmp   #fmtPSPanel           ; (Print Shop IIgs full panels: PSPanel.s)
+            bne   :table
+            jsr   LoadPSPanel
             bra   :out
 :table      sta   Want
             jsr   Unpack8               ; (packed Apple II pictures: unpacked)
@@ -175,6 +179,15 @@ Detect      stz   DGAuto
             rts
 :auto
             lda   ftype
+            cmp   #$00F8                ; Print Shop IIgs full panel: type $F8,
+            bne   :notPan               ; aux type $C324
+            lda   faux
+            cmp   #$C324
+            bne   :notPan
+            lda   #fmtPSPanel
+            clc
+            rts
+:notPan     lda   ftype
             cmp   #$00CA
             bne   :notIcon
             lda   #fmtIcon
@@ -2483,5 +2496,6 @@ LSuffix     ds    4096
 LStack      ds    4096
 
             put   WOA.s
+            put   PSPanel.s
             put   SegLib.s
             put   Glyphs.s
