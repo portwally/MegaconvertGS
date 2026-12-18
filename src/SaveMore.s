@@ -2441,7 +2441,7 @@ FiSvPanel   asc   '93/Print Shop IIgs full panel: a picture as large as a panel 
             asc   'for each color used, packed as Print Shop IIgs packs them.',0D,'The picture is '
             asc   'fitted to the panel and dithered in these colors. Print Shop save options '
             asc   'choose the dithering and the size./^#0',00
-FiSvDeskBG  asc   '93/Desktop background INIT, standard colors: the picture saved as the desktop '
+FiSvDeskBG  asc   '93/Desktop INIT, standard colors: the picture saved as the desktop '
             asc   'background INIT (a startup file, ProDOS type $B7, for the SYSTEM.SETUP folder), '
             asc   'made for the desktop first: fitted to 640 x 200 and dithered in the standard 640 '
             asc   'mode colors the Finder and other desktop programs use, so their menus, windows '

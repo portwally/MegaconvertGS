@@ -117,4 +117,28 @@ if scr is None or got is None:
 else:
     want = a2["model"](a2["colours"](scr, 88, 52), 88, 52, "dhr", 1, 1)
     report("Apple II save options window (OK): Pattern, Keep proportions", None if got == want else "differs from the model")
+# Desktop INIT, standard colors from the same window: it starts with 640 x 200 (the whole
+# screen) whatever the last Apple II size was, and doesn't change that last size (A2WIN2).
+def unpackbytes(d, want):
+    out, i = bytearray(), 0
+    while len(out) < want and i < len(d):
+        f = d[i]; i += 1
+        n, k = (f & 0x3F) + 1, f >> 6
+        if k == 0: out += d[i:i + n]; i += n
+        elif k == 1: out += bytes([d[i]]) * n; i += 1
+        elif k == 2: out += d[i:i + 4] * n; i += 4
+        else: out += bytes([d[i]]) * (4 * n); i += 1
+    return bytes(out[:want])
+got = result("A2DESK")
+label = "Desktop save options window (OK): Pattern, 640 x 200"
+if scr is None or got is None:
+    report(label, "no file")
+else:
+    count = int.from_bytes(got[0x38:0x3C], "little")
+    body = got[0x3C:0x3C + count]
+    code = next((k for k in range(40, 600) if int.from_bytes(body[k - 2:k], "little") == count - k), None)
+    want = bytes([0xDD] * 6) + b"\x01\x00" + a2["model"](a2["colours"](scr, 88, 52), 88, 52, "desk", 1, 0, bool(scr[0x7D00] & 0x80))
+    report(label, "no message" if code is None else None if unpackbytes(body[code:], 32008) == want else "differs from the model")
+report("Apple II save options after it: still Keep proportions",
+       None if got is not None and result("A2WIN2") == result("A2WIN") else "differs")
 sys.exit(0 if ok else 1)

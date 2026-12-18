@@ -599,8 +599,8 @@ SvName6     dfb   31
             asc   'Icon resource (HyperCard, etc.)'
 SvName7     dfb   29
             asc   'Desktop background image INIT'
-SvName8     dfb   40
-            asc   'Desktop background INIT, standard colors'
+SvName8     dfb   29
+            asc   'Desktop INIT, standard colors'
 SvName9     dfb   31
             asc   'Hex data (for programmers only)'
 SvName10    dfb   33

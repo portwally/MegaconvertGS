@@ -393,7 +393,7 @@ paint program writes them, as 256 color pictures (16 palettes). Both take a 320 
 <tr><td>Today's computers</td><td>PNG (lossless), or GIF, TIFF, BMP.</td></tr>
 <tr><td>The Finder</td><td>Finder icon (new file, or added to an icon file).</td></tr>
 <tr><td>HyperCard IIgs, HyperStudio</td><td>Icon resource.</td></tr>
-<tr><td>The desktop's background</td><td>Desktop background INIT, standard colors (any picture, made for the desktop in one step), or
+<tr><td>The desktop's background</td><td>Desktop INIT, standard colors (any picture, made for the desktop in one step), or
 Desktop background image INIT (the screen as it is). Copy it to System.Setup.</td></tr>
 <tr><td>Apple IIe, IIc programs</td><td>Apple II HiRes, Double HiRes, LoRes, Double LoRes (plain or packed).</td></tr>
 <tr><td>Print Shop, Print Shop IIgs</td><td>Print Shop B &amp; W graphic (Apple II), Print Shop IIgs color graphic.</td></tr>
@@ -470,7 +470,7 @@ values &mdash; useful when a file won't load and you want to know what it is.</p
 <h2>And more</h2>
 <ul class="plain"><li><b>Screen &gt; Use as desktop background</b> puts the picture behind every desktop program's windows; save it
 as a Desktop background image INIT to keep it.</li>
-<li><b>Desktop background INIT, standard colors</b> in Save formats makes a desktop background from any picture in one step. The
+<li><b>Desktop INIT, standard colors</b> in Save formats makes a desktop background from any picture in one step. The
 desktop's own colors can't change without changing the Finder's menus, windows and icons too, so the picture is fitted to 640 x 200
 and dithered in the standard 640 mode colors: in each column of two, black, red, green and white, then black, blue, yellow and
 white, which the eye mixes into more. <b>Desktop save options</b> choose the dithering (error diffusion, pattern or none) and the

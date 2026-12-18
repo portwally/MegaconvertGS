@@ -197,7 +197,7 @@ segment includes.
   black & white), 41 s (Double HiRes colour) and 30 s (Double HiRes black & white). The
   segment was at the 64K limit: the new code keeps its line buffers in GIF's LZW tables,
   and PNG's two line buffers moved there too.
-- **Desktop background INIT, standard colors** (save number 41): the Apple II save engine
+- **Desktop INIT, standard colors** (save number 41): the Apple II save engine
   as kind 12 (11 unused), 640 x 200 places in the standard 640 mode colours: even columns
   choose among black, red, green and white, odd ones among black, blue, yellow and white
   (Save.s's colours 23, 24, 25, 16 and 23, 17, 20, 16; 24 and 25 are the standard table's

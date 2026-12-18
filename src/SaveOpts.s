@@ -873,7 +873,8 @@ PngSet      ent
 
 *-------------------------------------------------------------
 * Apple II save options: the dithering (error diffusion, pattern, none)
-* and the size (fill the screen, or keep the picture's proportions).
+* and the size (fill the screen, or keep the picture's proportions; the
+* desktop background starts with the whole 640 x 200 screen each time).
 * MegaconvertGS's own window, in the style of PNG save options; the
 * choices are kept for the next Apple II save. Without the window (a
 * test's save): error diffusion, the whole screen, unless A2Set gave
@@ -926,8 +927,13 @@ A2Opts      lda   A2SetOn               ; (a test gave them)
             lda   A2Kind
             cmp   #7
             bcc   :tit
-            cmp   #12                   ; (the desktop: its own title)
-            bne   :ps
+            cmp   #12                   ; (the desktop: its own title, and
+            bne   :ps                   ; 640 x 200 chosen each time)
+            lda   #1
+            sta   AoFill+30
+            stz   AoKeep+30
+            lda   #TxAoFillDk
+            sta   AoFillTx
             ldx   #TxAoTitDk
             ldy   #20
             bra   :tit
@@ -978,8 +984,11 @@ A2Opts      lda   A2SetOn               ; (a test gave them)
             ldy   #24
             jsr   :which
             sta   A2FitK
+            ldx   A2Kind                ; (the desktop's size is not kept)
+            cpx   #12
+            beq   :nolast
             sta   A2LFit
-            jsr   :close
+:nolast     jsr   :close
             clc
             rts
 * :which: of the radio buttons with IDs Y-X to Y, the one on (0 the first).
@@ -1149,6 +1158,7 @@ TxAoPat     str   'Pattern'
 TxAoNone    str   'None'
 TxAoFill    str   'Fill the screen'
 TxAoFillPS  str   'Fill the graphic'
+TxAoFillDk  str   '640 x 200'
 TxAoKeep    str   'Keep proportions'
 
 *-------------------------------------------------------------

@@ -112,7 +112,7 @@ Art, Single and Double Hi-Res, and anything else written for it later.
 Apple Preferred ($C0/2), uncompressed screen ($C1), PackBytes ($C0/1), PaintWorks ($C0/0),
 ★ "3200 color" pictures ($C1/2, each line's colour table), ★ DreamGrafix ($C0/8005, LZW, 256 colours),
 Finder icon (a new file, or added to one), icon resource (★ a new file, or added to one),
-desktop background image INIT (★ or Desktop background INIT, standard colors: any picture fitted
+desktop background image INIT (★ or Desktop INIT, standard colors: any picture fitted
 to 640 x 200 and dithered in the standard 640 mode colours the Finder uses, each column of two with
 its own four, so the desktop's menus, windows and icons keep their colours), hex data, GIF, PNG
 (with compression and comment options),

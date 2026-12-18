@@ -115,7 +115,7 @@ for k, (name, fmts) in enumerate(EXTRA_TYPES):
 saves = [(code, s["name"]) for code, s in zip(SAVES, DATA["saveFormats"])] + EXTRA_SAVES
 # The one-step desktop background (save 41) right after SuperConvert's own desktop INIT (13).
 saves.insert(next(k for k, (code, _) in enumerate(saves) if code == 13) + 1,
-             (41, "Desktop background INIT, standard colors"))
+             (41, "Desktop INIT, standard colors"))
 assert len(SAVES) == len(DATA["saveFormats"])
 
 def asc(text):
