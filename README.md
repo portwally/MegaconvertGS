@@ -38,7 +38,8 @@ reference of all load and save formats, with colour screenshots.
 - **Load & convert:** many files or whole folders at once, loaded one after another, and
   saved automatically if you like.
 - **Save** as Apple Preferred, $C1, PackBytes, PaintWorks, Finder icons, icon resources,
-  a desktop background INIT, hex data, GIF, PNG, TIFF and BMP, as Apple II HiRes,
+  a desktop background INIT (★ also made from any picture in one step, in the desktop's
+  standard 640 colours), hex data, GIF, PNG, TIFF and BMP, as Apple II HiRes,
   Double HiRes, LoRes and Double LoRes screens, and as Print Shop graphics (Apple II
   black & white and IIgs colour) and ★ Print Shop IIgs full panels.
 - **Extras:** Oscilloscope Art, Examine file (hex, text and histogram), the System info
@@ -111,7 +112,10 @@ Art, Single and Double Hi-Res, and anything else written for it later.
 Apple Preferred ($C0/2), uncompressed screen ($C1), PackBytes ($C0/1), PaintWorks ($C0/0),
 ★ "3200 color" pictures ($C1/2, each line's colour table), ★ DreamGrafix ($C0/8005, LZW, 256 colours),
 Finder icon (a new file, or added to one), icon resource (★ a new file, or added to one),
-desktop background image INIT, hex data, GIF, PNG (with compression and comment options),
+desktop background image INIT (★ or Desktop background INIT, standard colors: any picture fitted
+to 640 x 200 and dithered in the standard 640 mode colours the Finder uses, each column of two with
+its own four, so the desktop's menus, windows and icons keep their colours), hex data, GIF, PNG
+(with compression and comment options),
 TIFF (with SuperConvert's TIFF Save Options), ★ BMP, ★ Apple II HiRes and Double HiRes
 (colour or black & white, plain or ★ packed), ★ Apple II LoRes and Double LoRes, ★ Print Shop
 graphics (Apple II black & white, IIgs colour, ★ IIgs full panels), and pictures for other computers: ★ Atari ST

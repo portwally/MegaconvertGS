@@ -2926,6 +2926,7 @@ IdGR9       asc   'gr9',00
 IdLoRes     asc   'lores',00
 IdDLoRes    asc   'dlores',00
 IdPSPanel   asc   'pspanel',00
+IdDeskBG    asc   'deskbg',00
 IdWOA       asc   'woa',00
 IdC1        asc   'c1',00
 IdAPF       asc   'apf',00
@@ -2982,7 +2983,7 @@ IdO50   asc   'tiff',00
 SaveIds     da    0,IdC1,IdAPF,IdPacked,IdPW,SiIcon,SiIconAdd,SiRIcon,SiRIconAdd,SiHex,IdGIF,IdPNG,IdO50
             da    SiDesk,IdBFTrue,IdBFPix,IdBMP,IdHGR,IdHGRBW,IdDHR,IdDHRBW,IdLoRes,IdDLoRes
             da    SiHGRP,SiHGRBWP,SiDHRP,SiDHRBWP,IdPSBW,IdPSGS
-            da    SiPC1,SiPC2,IdCPC0,IdCPC1,SiSC7,SiSC8,SiMac,IdO42,SiPPM,Id3200,SiDG,IdPSPanel
+            da    SiPC1,SiPC2,IdCPC0,IdCPC1,SiSC7,SiSC8,SiMac,IdO42,SiPPM,Id3200,SiDG,IdPSPanel,IdDeskBG
 SiPC1       asc   'pc1',00
 SiPC2       asc   'pc2',00
 SiSC7       asc   'sc7',00

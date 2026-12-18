@@ -80,7 +80,13 @@ A2PAL = [0x000, 0xD03, 0x852, 0xF60, 0x070, 0x555, 0x0D0, 0xFF0,
          0x009, 0xD0D, 0xAAA, 0xF98, 0x22F, 0x6AF, 0x0F9, 0xFFF,
          # 16-23: Print Shop IIgs's eight in its own order (yellow 4, magenta 2, cyan 1),
          # as Apple.s shows them: white, blue, red, purple, yellow, green, orange, black
-         0xFFF, 0x00F, 0xD00, 0x72C, 0xFF0, 0x0E0, 0xF70, 0x000]
+         0xFFF, 0x00F, 0xD00, 0x72C, 0xFF0, 0x0E0, 0xF70, 0x000,
+         # 24, 25: the standard 640 colours' red and green, for the desktop
+         0xF00, 0x0F0]
+# The desktop (desk): each even column black, red, green or white, each odd one black, blue,
+# yellow or white (the standard 640 colour table), and each colour's number among its four.
+DESK_CANDS = ([23, 24, 25, 16], [23, 17, 20, 16])
+DESK_VAL = {16: 3, 17: 1, 20: 2, 23: 0, 24: 1, 25: 2}
 HCAND = [0, 15, 9, 6, 12, 3]
 
 def colours(scr, w, h):
@@ -128,11 +134,12 @@ def model(rows, w, h, fmt, dith=0, fit=0, p640=False):
     offset ((2n - 15) x 5 a channel, x 80 for black & white), or (2) nothing, and the
     closest it can be."""
     places = {"hgr": 140, "hgrbw": 280, "dhr": 140, "dhrbw": 560, "lores": 40, "dlores": 80,
-              "psbw": 88, "psgs": 88, "pspanel": 440}[fmt]
+              "psbw": 88, "psgs": 88, "pspanel": 440, "desk": 640}[fmt]
     lo = fmt.endswith("lores")
     ps = fmt.startswith("ps")                               # Print Shop: 88 x 52 on white paper
     panel = fmt == "pspanel"                                # (a full panel: 440 x 364, packed below)
-    H = 48 if lo else 364 if panel else 52 if ps else 192
+    desk = fmt == "desk"                                    # (the desktop: 640 x 200, then its message)
+    H = 48 if lo else 364 if panel else 52 if ps else 200 if desk else 192
     bw = fmt.endswith("bw")
     top = 2550 if bw else 255
     nch = 1 if bw else 3
@@ -145,7 +152,7 @@ def model(rows, w, h, fmt, dith=0, fit=0, p640=False):
         else:
             Wa = max((2 * places * A + B) // (2 * B), 1); X0 = (places - Wa) // 2
     out = bytearray({"hgr": 8192, "hgrbw": 8192, "dhr": 16384, "dhrbw": 16384, "lores": 1024, "dlores": 2048,
-                     "psbw": 576, "psgs": 1716, "pspanel": 7 * 20020}[fmt])
+                     "psbw": 576, "psgs": 1716, "pspanel": 7 * 20020, "desk": 32000}[fmt])
     err = [[0] * (places + 2) for _ in range(nch)]          # for this line, at place + 1
     for y in range(H):
         yy = y - Y0
@@ -179,6 +186,7 @@ def model(rows, w, h, fmt, dith=0, fit=0, p640=False):
                     nxt[ch][i + 1] = 0
                     carry[ch] = 0
                 if ps: dots.append(1 if bw else 16)         # (Print Shop: white, no ink)
+                elif desk: dots.append(16 | i & 1)          # (the desktop: light blue)
                 elif bw: dots.append(0)
                 elif lo: dots.append(0)
                 elif fmt == "hgr": dots += [0, 0]
@@ -195,10 +203,10 @@ def model(rows, w, h, fmt, dith=0, fit=0, p640=False):
                 dots.append(1 if on else 0)
             else:
                 cands = ([0, 15, dotcol[2 * i], dotcol[2 * i + 1]] if fmt == "hgr" else
-                         list(range(16, 24)) if ps else list(range(16)))
+                         DESK_CANDS[i & 1] if desk else list(range(16, 24)) if ps else list(range(16)))
                 k = near(v, cands)
                 p = comps(A2PAL[cands[k]])
-                if lo or ps:
+                if lo or ps or desk:
                     dots.append(cands[k])
                 elif fmt == "hgr":
                     dots += [(0, 0), (1, 1), (1, 0), (0, 1)][k]
@@ -218,6 +226,10 @@ def model(rows, w, h, fmt, dith=0, fit=0, p640=False):
             nxt[ch][0] = 0
             nxt[ch][places + 1] = 0
         err = nxt
+        if desk:                                            # 640 mode: 4 a byte, the first in bits 7-6
+            for i, d in enumerate(dots):
+                out[y * 160 + (i >> 2)] |= DESK_VAL[d] << (6 - 2 * (i & 3))
+            continue
         if panel:                                           # a plane for each colour code, 55 bytes a row
             for i, d in enumerate(dots):
                 if d > 16:

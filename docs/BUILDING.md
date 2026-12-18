@@ -181,7 +181,10 @@ byte) or against a model written from SuperConvert's documented behaviour:
 - `woa` loads the two pages of a Works of Art test file (`test/make_woa.py`) as
   monochrome images and refuses three damaged copies.
 - `deskinit` saves desktop background INITs and checks each as an OMF load file holding
-  MegaconvertGS's own INIT and the packed desktop message.
+  MegaconvertGS's own INIT and the packed desktop message. It also saves the one-step
+  desktop background in the standard colours (save 41) from a 320 and a 640 mode screen,
+  a HiRes picture and a Print Shop graphic with each dithering and size, the message's
+  picture compared byte for byte with `test/check_a2save.py`'s model.
 - `help` works the help window; `tiffopt` the TIFF Save Options.
 - `a2more` loads LZ4FH-packed HiRes (`test/make_a2more.py` packs it as fhpack does),
   Double HiRes .BIN + .AUX pairs, bmp2dhr's .DHR and .DHM pieces, an .A2FM file and a

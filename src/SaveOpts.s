@@ -926,7 +926,12 @@ A2Opts      lda   A2SetOn               ; (a test gave them)
             lda   A2Kind
             cmp   #7
             bcc   :tit
-            ldx   #TxAoTitPS
+            cmp   #12                   ; (the desktop: its own title)
+            bne   :ps
+            ldx   #TxAoTitDk
+            ldy   #20
+            bra   :tit
+:ps         ldx   #TxAoTitPS
             ldy   #23
             lda   #TxAoFillPS
             sta   AoFillTx
@@ -1136,6 +1141,7 @@ AoOK        dw    9
             dw    0,0
 TxAoTitle   asc   'Apple II save options'
 TxAoTitPS   asc   'Print Shop save options'
+TxAoTitDk   asc   'Desktop save options'
 TxAoDith    asc   'Dithering:'
 TxAoSize    asc   'Size:'
 TxAoDiff    str   'Error diffusion'
@@ -1155,10 +1161,11 @@ TxAoKeep    str   'Keep proportions'
 * unpacks the message and gives it to the Message Center as the desktop
 * (type 2), as SuperConvert's does (docs/superconvert-formats-extra.md 2).
 SaveDesk    lda   L32                  ; (16 colour tables at most)
-            beq   :desk
+            beq   SaveDesk2
             lda   #errLines16
             sec
             rts
+SaveDesk2                               ; (the desktop in standard colours)
 :desk       lda   #34000                ; room: the header, the INIT, the
             sta   n0                    ; packed message (at most $7F00)
             stz   n0+2

@@ -24,6 +24,9 @@ TiffSave    ext
 MoreSave    ext
 PanelRow    ext                         ; SaveMore.s: Print Shop IIgs full panels
 PanelPack   ext
+DeskRow     ext                         ; SaveMore.s: the desktop background
+DeskEnd     ext                         ; in the standard 640 colours
+DeskFree    ext
 svPW        =     4
 svIcon      =     5
 svIconAdd   =     6
@@ -40,7 +43,8 @@ svDLoRes    =     22                    ; 21, 22: LoRes and Double LoRes;
 svDHRBWP    =     26                    ; 23-26: HiRes and Double HiRes packed;
 svPSGS      =     28                    ; 27, 28: Print Shop B & W and IIgs color;
 svMore      =     29                    ; 29-39: SaveMore.s;
-svPanel     =     40                    ; 40: Print Shop IIgs full panel, here)
+svPanel     =     40                    ; 40: Print Shop IIgs full panel, here;
+svDeskBG    =     41                    ; 41: desktop INIT, standard colours)
 
 * SaveFormat: A = format. Out: carry clear, or carry set and A = error.
 SaveFormat  ent
@@ -53,8 +57,12 @@ SaveFormat  ent
             stz   ohnd+2
             jsr   GetL32                ; (a palette for every line?)
             cmp   #svPanel
-            bne   :more
+            bne   :dbg
             jsr   SavePanel
+            bra   :back
+:dbg        cmp   #svDeskBG
+            bne   :more
+            jsr   SaveDeskBG
             bra   :back
 :more       cmp   #svMore
             bcc   :here
@@ -626,6 +634,21 @@ SavePanel   lda   #10
             bcs   :out
             jsl   PanelPack
 :out        rts
+* (A desktop background INIT in the standard 640 colours: 640 x 200 places,
+* kind 12, each column with its own four, the rows kept by DeskRow as the
+* desktop message, which SaveDesk then writes.)
+SaveDeskBG  lda   #12
+            jsr   SaveA2
+            bcs   :out
+            jsl   DeskEnd               ; (fp: the message)
+            bcs   :out
+            jsr   SaveDesk2
+            php
+            pha
+            jsl   DeskFree
+            pla
+            plp
+:out        rts
 SaveA2      tax
             and   #$0080
             sta   A2Pack
@@ -655,7 +678,7 @@ SaveA2      tax
             rts
 :buf        ldx   n0                    ; (all dots off)
             jsr   PutZeros
-            ldx   #3598                 ; no errors yet
+            ldx   #3898                 ; no errors yet
 :clr        stz   E0,x
             dex
             dex
@@ -676,7 +699,7 @@ SaveA2      tax
             bcc   :third
             rep   #$20
             mx    %00
-            ldx   #1118                 ; the columns of each place (none
+            ldx   #1278                 ; the columns of each place (none
 :nb         stz   SrcN,x                ; outside the picture's part): from
             dex                         ; i pw / Wa up to (i + 1) pw / Wa (one
             dex                         ; at least), i counted from X0
@@ -997,10 +1020,12 @@ A2Line      lda   A2Kind
             sta   CandL+1
             rep   #$20
             mx    %00
-            lda   #4
+:four       lda   #4
             sta   NC
             bra   :go
-:nh         cmp   #8                    ; Print Shop IIgs: its eight colours,
+:nh         cmp   #12                   ; the desktop: four, by the column
+            beq   :four
+            cmp   #8                    ; Print Shop IIgs: its eight colours,
             beq   :ps8                  ; numbers 16-23 of PalR8, PalG8, PalB8
             cmp   #10                   ; (and its full panel)
             bne   :n16
@@ -1087,7 +1112,7 @@ A2Line      lda   A2Kind
 :Ro         sta   VR
             lda   SumG,y
             clc
-            adc   E0+1202,y
+            adc   E0+1302,y
             clc
             adc   Car+2
             clc
@@ -1100,7 +1125,7 @@ A2Line      lda   A2Kind
 :Go         sta   VG
             lda   SumB,y
             clc
-            adc   E0+2402,y
+            adc   E0+2602,y
             clc
             adc   Car+4
             clc
@@ -1112,8 +1137,20 @@ A2Line      lda   A2Kind
             lda   #255
 :Bo         sta   VB
             lda   A2Kind
+            beq   :hgr
+            cmp   #12
             bne   :near
-            lda   A2I2                  ; HiRes: this pair's two colours
+            lda   A2I                   ; the desktop: this column's four
+            and   #1
+            asl
+            asl
+            tax
+            lda   DkCand,x
+            sta   CandL
+            lda   DkCand+2,x
+            sta   CandL+2
+            bra   :near
+:hgr        lda   A2I2                  ; HiRes: this pair's two colours
             tax
             lda   Dots,x
             sta   CandL+2
@@ -1184,8 +1221,8 @@ A2Line      lda   A2Kind
             ldy   A2I2
             lda   #0
             sta   E0+2,y
-            sta   E0+1202,y
-            sta   E0+2402,y
+            sta   E0+1302,y
+            sta   E0+2602,y
             ldx   #4
 :bz         stz   Car,x
             stz   E1v,x
@@ -1197,7 +1234,13 @@ A2Line      lda   A2Kind
             bcc   :bk
             lda   #16
             ldx   A2Kind
-            cpx   #7
+            cpx   #12                   ; (the desktop: light blue, white and
+            bne   :ps7                  ; blue by the column)
+            lda   A2I
+            and   #1
+            ora   #16
+            bra   :wh
+:ps7        cpx   #7
             bne   :wh
             lda   #1
 :wh         sta   A2Out
@@ -1619,12 +1662,17 @@ PackLo      lda   A2Y                   ; the text line's offset:
 * bit, a set bit printing ink. Black & white: a dark place prints. The IIgs
 * graphic: yellow (4), magenta (2) and cyan (1) planes of 572 bytes, one
 * after another, white printing none and black all three.
-PackPS      lda   A2Kind                ; (a full panel: the row to PanelRow)
-            cmp   #10
-            bne   :graphic
+PackPS      lda   A2Kind                ; (a full panel: the row to PanelRow;
+            cmp   #10                   ; the desktop: to DeskRow)
+            bcc   :graphic
+            bne   :desk
             lda   A2Y
             ldx   #Dots
             jsl   PanelRow
+            rts
+:desk       lda   A2Y
+            ldx   #Dots
+            jsl   DeskRow
             rts
 :graphic    lda   A2Y                   ; the row's offset: 11 y
             asl
@@ -1710,6 +1758,8 @@ A2Fit       lda   A2W
 :keep       lda   A2Kind
             cmp   #7
             bcc   :scr
+            cmp   #12                   ; (the desktop: as a screen)
+            beq   :scr
             ldx   #13                   ; Print Shop (a full panel, 440 x 364:
             ldy   #22                   ; about 23 x 19)
             cmp   #10
@@ -1853,16 +1903,17 @@ Squares     dw    0,1,4,9,16,25,36,49,64,81,100,121,144,169,196,225
 * The Apple II colours' channels, 0-255; then (16-23) Print Shop IIgs's eight
 * in its own order (yellow 4, magenta 2, cyan 1): white, blue, red, purple,
 * yellow, green, orange, black, as Apple.s shows them (the standard 320 mode
-* colours $FFF, $00F, $D00, $72C, $FF0, $0E0, $F70, $000).
+* colours $FFF, $00F, $D00, $72C, $FF0, $0E0, $F70, $000); 24, 25: the
+* standard 640 colours' red and green ($F00, $0F0) for the desktop.
 PalR8       dw    0,221,136,255,0,85,0,255
             dw    0,221,170,255,34,102,0,255
-            dw    255,0,221,119,255,0,255,0
+            dw    255,0,221,119,255,0,255,0,255,0
 PalG8       dw    0,0,85,102,119,85,221,255
             dw    0,0,170,153,34,170,255,255
-            dw    255,0,0,34,255,238,119,0
+            dw    255,0,0,34,255,238,119,0,0,255
 PalB8       dw    0,51,34,0,0,85,0,0
             dw    153,221,170,136,255,255,153,255
-            dw    255,255,0,204,0,0,0,0
+            dw    255,255,0,204,0,0,0,0,0,0
 T17         dw    0,17,34,51,68,85,102,119,136,153,170,187,204,221,238,255
 A2Kc        dw    0
 A2NR        dw    0
@@ -1874,7 +1925,7 @@ A2DQ        dw    0
 A2I2        dw    0
 A2BY        dw    0
 PairBits    dw    $0000,$0101,$0001,$0100 ; (HiRes pair: black, white, even, odd)
-ChOff       dw    0,1200,2400
+ChOff       dw    0,1300,2600
 CandL       ds    16
 Vote        ds    80
 VR          dw    0
@@ -1901,12 +1952,15 @@ A2E7        dw    0
 * Shop writes them, BIN at $5800), Print Shop IIgs color ($F8, aux $C323),
 * (none: odd kinds are black & white), Print Shop IIgs full panel ($F8, aux
 * $C324; the 2 bytes a stand-in: PanelPack makes the file).
-A2Ws        dw    140,280,140,560,40,0,80,88,88,0,440
-A2Dots      dw    280,280,560,560,0,0,0,88,88,0,440
-A2Sizes     dw    8192,8192,16384,16384,1024,0,2048,576,1716,0,2
-A2Hs        dw    192,192,192,192,48,0,48,52,52,0,364
-A2Auxs      dw    $2000,$2000,$2000,$2000,$0400,0,$0400,$5800,$C323,0,$C324
-A2Types     dw    $06,$06,$06,$06,$06,$06,$06,$06,$F8,0,$F8
+A2Ws        dw    140,280,140,560,40,0,80,88,88,0,440,0,640
+A2Dots      dw    280,280,560,560,0,0,0,88,88,0,440,0,640
+A2Sizes     dw    8192,8192,16384,16384,1024,0,2048,576,1716,0,2,0,2
+A2Hs        dw    192,192,192,192,48,0,48,52,52,0,364,0,200
+A2Auxs      dw    $2000,$2000,$2000,$2000,$0400,0,$0400,$5800,$C323,0,$C324,0,0
+A2Types     dw    $06,$06,$06,$06,$06,$06,$06,$06,$F8,0,$F8,0,$B7
+* The desktop's columns: even ones black, red, green, white; odd ones black,
+* blue, yellow, white (colours 23, 24, 25, 16 and 23, 17, 20, 16).
+DkCand      db    23,24,25,16,23,17,20,16
 A2ToLo      db    0,1,8,9,4,5,12,13,2,3,10,11,6,7,14,15
 A2H         dw    0
 * Pattern dither: each place's offset by its line and place (4 x 4 Bayer
@@ -4296,10 +4350,10 @@ Third       =     HPre+1000             ; (Apple II: n / 3, made for each save)
 SrcX        =     HCode                 ; (Apple II: each place's column,
 Dots        =     HPre                  ; and its line,
 E0          =     HChr                  ; the errors for the next line,
-SumR        =     HChr+3600             ; each place's colour)
-SumG        =     HChr+4800
-SumB        =     HChr+6000
-SrcN        =     HCode+1200            ; (and its number of columns)
+SumR        =     HChr+3900             ; each place's colour; 640 at most)
+SumG        =     HChr+5200
+SumB        =     HChr+6500
+SrcN        =     HCode+1300            ; (and its number of columns)
 HChr        ds    10008
 CurRaw      =     HChr                  ; PNG lines (DeflateM): this one, the one
 PrevRaw     =     HChr+1286             ; above (in GIF's table: PNG doesn't use it)

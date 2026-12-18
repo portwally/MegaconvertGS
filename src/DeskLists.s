@@ -284,7 +284,7 @@ FmMems13     =     *
             adrl  FmName13x1
             db    0,0
             dw    54,1,Filt13x1
-NSaves      =     40
+NSaves      =     41
 SaveMems    =     *
             adrl  SvName0
             db    0,0
@@ -312,98 +312,101 @@ SaveMems    =     *
             dw    13,1,0
             adrl  SvName8
             db    0,0
-            dw    9,1,0
+            dw    41,1,0
             adrl  SvName9
             db    0,0
-            dw    10,1,0
+            dw    9,1,0
             adrl  SvName10
             db    0,0
-            dw    11,1,0
+            dw    10,1,0
             adrl  SvName11
             db    0,0
-            dw    12,1,0
+            dw    11,1,0
             adrl  SvName12
             db    0,0
-            dw    14,1,0
+            dw    12,1,0
             adrl  SvName13
             db    0,0
-            dw    15,1,0
+            dw    14,1,0
             adrl  SvName14
             db    0,0
-            dw    7,1,0
+            dw    15,1,0
             adrl  SvName15
             db    0,0
-            dw    16,1,0
+            dw    7,1,0
             adrl  SvName16
             db    0,0
-            dw    17,1,0
+            dw    16,1,0
             adrl  SvName17
             db    0,0
-            dw    18,1,0
+            dw    17,1,0
             adrl  SvName18
             db    0,0
-            dw    19,1,0
+            dw    18,1,0
             adrl  SvName19
             db    0,0
-            dw    20,1,0
+            dw    19,1,0
             adrl  SvName20
             db    0,0
-            dw    21,1,0
+            dw    20,1,0
             adrl  SvName21
             db    0,0
-            dw    22,1,0
+            dw    21,1,0
             adrl  SvName22
             db    0,0
-            dw    23,1,0
+            dw    22,1,0
             adrl  SvName23
             db    0,0
-            dw    24,1,0
+            dw    23,1,0
             adrl  SvName24
             db    0,0
-            dw    25,1,0
+            dw    24,1,0
             adrl  SvName25
             db    0,0
-            dw    26,1,0
+            dw    25,1,0
             adrl  SvName26
             db    0,0
-            dw    27,1,0
+            dw    26,1,0
             adrl  SvName27
             db    0,0
-            dw    28,1,0
+            dw    27,1,0
             adrl  SvName28
             db    0,0
-            dw    40,1,0
+            dw    28,1,0
             adrl  SvName29
             db    0,0
-            dw    29,1,0
+            dw    40,1,0
             adrl  SvName30
             db    0,0
-            dw    30,1,0
+            dw    29,1,0
             adrl  SvName31
             db    0,0
-            dw    31,1,0
+            dw    30,1,0
             adrl  SvName32
             db    0,0
-            dw    32,1,0
+            dw    31,1,0
             adrl  SvName33
             db    0,0
-            dw    33,1,0
+            dw    32,1,0
             adrl  SvName34
             db    0,0
-            dw    34,1,0
+            dw    33,1,0
             adrl  SvName35
             db    0,0
-            dw    35,1,0
+            dw    34,1,0
             adrl  SvName36
             db    0,0
-            dw    36,1,0
+            dw    35,1,0
             adrl  SvName37
             db    0,0
-            dw    37,1,0
+            dw    36,1,0
             adrl  SvName38
             db    0,0
-            dw    38,1,0
+            dw    37,1,0
             adrl  SvName39
+            db    0,0
+            dw    38,1,0
+            adrl  SvName40
             db    0,0
             dw    39,1,0
 TyName0     dfb   15
@@ -596,69 +599,71 @@ SvName6     dfb   31
             asc   'Icon resource (HyperCard, etc.)'
 SvName7     dfb   29
             asc   'Desktop background image INIT'
-SvName8     dfb   31
+SvName8     dfb   40
+            asc   'Desktop background INIT, standard colors'
+SvName9     dfb   31
             asc   'Hex data (for programmers only)'
-SvName9     dfb   33
+SvName10    dfb   33
             asc   'GIF (Graphics Interchange Format)'
-SvName10    dfb   31
-            asc   'PNG (Portable Network Graphics)'
 SvName11    dfb   31
+            asc   'PNG (Portable Network Graphics)'
+SvName12    dfb   31
             asc   'TIFF (Tagged Image File Format)'
-SvName12    dfb   28
+SvName13    dfb   28
             asc   'Babelfish',AA,' True Color Export'
-SvName13    dfb   26
+SvName14    dfb   26
             asc   'Babelfish',AA,' PixelMap Export'
-SvName14    dfb   24
+SvName15    dfb   24
             asc   'Icon resource (new file)'
-SvName15    dfb   20
-            asc   'BMP (Windows bitmap)'
 SvName16    dfb   20
+            asc   'BMP (Windows bitmap)'
+SvName17    dfb   20
             asc   'Apple II HiRes color'
-SvName17    dfb   28
+SvName18    dfb   28
             asc   'Apple II HiRes black & white'
-SvName18    dfb   27
-            asc   'Apple II Double HiRes color'
 SvName19    dfb   27
+            asc   'Apple II Double HiRes color'
+SvName20    dfb   27
             asc   'Apple II Double HiRes b & w'
-SvName20    dfb   14
+SvName21    dfb   14
             asc   'Apple II LoRes'
-SvName21    dfb   21
+SvName22    dfb   21
             asc   'Apple II Double LoRes'
-SvName22    dfb   28
-            asc   'Apple II HiRes color, packed'
 SvName23    dfb   28
+            asc   'Apple II HiRes color, packed'
+SvName24    dfb   28
             asc   'Apple II HiRes b & w, packed'
-SvName24    dfb   35
-            asc   'Apple II Double HiRes color, packed'
 SvName25    dfb   35
+            asc   'Apple II Double HiRes color, packed'
+SvName26    dfb   35
             asc   'Apple II Double HiRes b & w, packed'
-SvName26    dfb   24
+SvName27    dfb   24
             asc   'Print Shop B & W graphic'
-SvName27    dfb   29
+SvName28    dfb   29
             asc   'Print Shop IIgs color graphic'
-SvName28    dfb   26
+SvName29    dfb   26
             asc   'Print Shop IIgs full panel'
-SvName29    dfb   37
-            asc   'Atari ST Degas Elite, 320 mode (.PC1)'
 SvName30    dfb   37
+            asc   'Atari ST Degas Elite, 320 mode (.PC1)'
+SvName31    dfb   37
             asc   'Atari ST Degas Elite, 640 mode (.PC2)'
-SvName31    dfb   25
-            asc   'Amstrad CPC Mode 0 (.SCR)'
 SvName32    dfb   25
+            asc   'Amstrad CPC Mode 0 (.SCR)'
+SvName33    dfb   25
             asc   'Amstrad CPC Mode 1 (.SCR)'
-SvName33    dfb   20
-            asc   'MSX2 Screen 7 (.SC7)'
 SvName34    dfb   20
+            asc   'MSX2 Screen 7 (.SC7)'
+SvName35    dfb   20
             asc   'MSX2 Screen 8 (.SC8)'
-SvName35    dfb   8
+SvName36    dfb   8
             asc   'MacPaint'
-SvName36    dfb   20
+SvName37    dfb   20
             asc   'PC Paintbrush (.PCX)'
-SvName37    dfb   22
+SvName38    dfb   22
             asc   'Portable Pixmap (.PPM)'
-SvName38    dfb   26
+SvName39    dfb   26
             asc   '$C1,2 "3200 color" picture'
-SvName39    dfb   20
+SvName40    dfb   20
             asc   '$C0,8005 DreamGrafix'
 * File filters: types (A, B; $FFFF: a list), aux min, max, EOF min, max.
 Filt0x0     dw    $0806,$0000,$FFFF

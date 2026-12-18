@@ -44,4 +44,30 @@ for name, fixture in (("DESK320", "S320.c1"), ("DESK640", "S640.c1")):
     want = bytes([0xDD] * 6) + b"\x01\x00" + pic
     report(f"{name}: the packed desktop message (the whole screen)", None if msg == want else
            f"{sum(a != b for a, b in zip(msg, want))} bytes differ")
+# The desktop background in the standard 640 colours (save 41): the same file, its message's
+# picture as check_a2save.py's model makes it (tag, the screen it was made from, dithering, size).
+src = open(os.path.join(root, "test", "check_a2save.py")).read()
+ns = {"__file__": os.path.join(root, "test", "check_a2save.py")}
+saved, sys.argv = sys.argv, ["x"]
+exec(compile(src[:src.index("\nok = True")], "check_a2save", "exec"), ns)
+sys.argv = saved
+for tag, screen, d, f in (("S32", "S320.c1", 0, 0), ("S64", "S640.c1", 0, 0), ("S64", "S640.c1", 1, 0),
+                          ("HGR", "HGR.C", 0, 1), ("PSG", "PSG.C", 2, 1)):
+    name = f"DBG{tag}.{d}{f}"
+    fname, d_ = result(name)
+    if d_ is None: report(name, "no file"); continue
+    report(f"{name}: type $B7, aux $0000", None if fname.endswith("#B70000") else fname)
+    count = l(d_, 0x38)
+    body = d_[0x3C:0x3C + count]
+    code = next((k for k in range(40, 600) if w(body, k - 2) == count - k), None)
+    if code is None: report(f"{name}: the packed message", "not found"); continue
+    msg = unpackbytes(body[code:], 32008)
+    if "." in screen and screen.endswith(".c1"):
+        scr = open(os.path.join(root, "build", "fixtures", screen), "rb").read()
+    else:
+        scr = result(screen)[1] or bytes(32768)
+    pw, ph = {"S32": (320, 200), "S64": (640, 200), "HGR": (280, 192), "PSG": (88, 52)}[tag]
+    want = bytes([0xDD] * 6) + b"\x01\x00" + ns["model"](ns["colours"](scr, pw, ph), pw, ph, "desk", d, f, bool(scr[0x7D00] & 0x80))
+    report(f"{name}: in the standard 640 colours, as the model", None if msg == want else
+           f"{sum(a != b for a, b in zip(msg, want))} bytes differ")
 sys.exit(0 if ok else 1)

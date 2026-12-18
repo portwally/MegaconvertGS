@@ -197,6 +197,17 @@ segment includes.
   black & white), 41 s (Double HiRes colour) and 30 s (Double HiRes black & white). The
   segment was at the 64K limit: the new code keeps its line buffers in GIF's LZW tables,
   and PNG's two line buffers moved there too.
+- **Desktop background INIT, standard colors** (save number 41): the Apple II save engine
+  as kind 12 (11 unused), 640 x 200 places in the standard 640 mode colours: even columns
+  choose among black, red, green and white, odd ones among black, blue, yellow and white
+  (Save.s's colours 23, 24, 25, 16 and 23, 17, 20, 16; 24 and 25 are the standard table's
+  $F00 and $0F0), sized as a screen (as HiRes: 5 x width against 8 or 16 x height), light
+  blue (white and blue by the column, the $DD of the desktop message) outside a picture that
+  keeps its proportions. Each finished row goes to `src/DeskSave.s` in the SaveMore segment
+  (`DeskRow`), which writes it as 640 mode pixels into a desktop message ($DD x 6, $0001,
+  200 lines of 160 bytes); `DeskEnd` gives it to SaveDesk (`SaveDesk2`, past the check for
+  more than 16 colour tables, which the picture saved here never has). The engine's line
+  buffers (errors, sums, each place's columns) were spaced for 640 places for this.
 - **Print Shop IIgs full panel** (save number 40): the Apple II save engine in Save.s
   as kind 10 (odd kinds are black and white, so 9 is unused), 440 x 364 places in the
   Print Shop IIgs graphic's eight colours on white paper, the size option keeping about
