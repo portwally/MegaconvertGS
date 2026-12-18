@@ -2360,7 +2360,7 @@ PMasks      dw    1,2,4,8
 * Info on format texts
 *-------------------------------------------------------------
 InfoTx      da    FiSvPC1,FiSvPC2,FiSvCPC0,FiSvCPC1,FiSvSC7,FiSvSC8,FiSvMac,FiSvPCX,FiSvPPM
-            da    FiSv3200,FiSvDG
+            da    FiSv3200,FiSvDG,FiSvPanel
 
 FiSvPC1     asc   '93/Atari ST Degas Elite low resolution (.PC1): 320 x 200 in 16 colors, packed '
             asc   'with PackBits a line and a bit plane at a time, as Degas Elite writes it.',0D
@@ -2436,6 +2436,11 @@ FiSvDG      asc   '93/DreamGrafix: the format of the DreamGrafix paint program, 
             asc   'smaller one goes at the top left, on black. It is saved as a 256 color picture '
             asc   '(16 palettes), or, remapped with a palette for every line, as a "3200 color" '
             asc   'one./^#0',00
+FiSvPanel   asc   '93/Print Shop IIgs full panel: a picture as large as a panel of a Print Shop '
+            asc   'IIgs page, ProDOS type $F8, aux type $C324: 440 x 364 dots in 8 colors, a plane '
+            asc   'for each color used, packed as Print Shop IIgs packs them.',0D,'The picture is '
+            asc   'fitted to the panel and dithered in these colors. Print Shop save options '
+            asc   'choose the dithering and the size./^#0',00
 
 LnY         dw    0
 LnEnd       dw    0
@@ -2511,3 +2516,4 @@ LineI       ds    1288
 SxTab       ds    1152
 RowBuf      ds    3848
 Seen        ds    8192
+            put   PanelSave.s

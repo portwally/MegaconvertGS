@@ -42,8 +42,9 @@ EXTRA_FORMATS = {"Commodore 64/128": [("fmtArtSt", S, "Art Studio, Interpaint hi
                  "Computer-independent": [("fmtTIFF", C, "TIFF (Tagged Image File Format)"),
                                           ("fmtTGA", C, "Truevision Targa (.TGA)")],
                  "Macintosh": [("fmtPICT", C, "QuickDraw picture (PICT)")],
-                 "Apple II family": [("fmtLoRes", S, "LoRes (40 x 48)"), ("fmtDLoRes", S, "Double LoRes (80 x 48)")],
-                 "Apple IIgs specific": [("fmtPSPanel", C, "Print Shop IIgs full panel")]}
+                 "Apple II family": [("fmtLoRes", S, "LoRes (40 x 48)"), ("fmtDLoRes", S, "Double LoRes (80 x 48)")]}
+# MegaconvertGS's own formats placed beside SuperConvert's: after the format named.
+EXTRA_AFTER = {"fmtPSGS": ("fmtPSPanel", C, "Print Shop IIgs full panel")}
 EXTRA_FILTERS = {"fmtTIFF": bytes.fromhex("000000000000060400000000080000000000ff000000ffff"),
                  "fmtTGA": bytes.fromhex("000000000000060400000000120000000000ff000000ffff"),
                  "fmtPICT": bytes.fromhex("0000000000000604000000000a0000000000ff000000ffff")}
@@ -83,6 +84,7 @@ EXTRA_SAVES = [(7, "Icon resource (new file)"), (16, "BMP (Windows bitmap)"), (1
                (23, "Apple II HiRes color, packed"), (24, "Apple II HiRes b & w, packed"),
                (25, "Apple II Double HiRes color, packed"), (26, "Apple II Double HiRes b & w, packed"),
                (27, "Print Shop B & W graphic"), (28, "Print Shop IIgs color graphic"),
+               (40, "Print Shop IIgs full panel"),
                (29, "Atari ST Degas Elite, 320 mode (.PC1)"), (30, "Atari ST Degas Elite, 640 mode (.PC2)"),
                (31, "Amstrad CPC Mode 0 (.SCR)"), (32, "Amstrad CPC Mode 1 (.SCR)"),
                (33, "MSX2 Screen 7 (.SC7)"), (34, "MSX2 Screen 8 (.SC8)"), (35, "MacPaint"),
@@ -97,9 +99,15 @@ for (name, ours), t in zip(TYPES, types):
     assert len(ours) == len(t["formats"]), name
     fmts = [(code, icon, RENAMED.get(f["name"], f["name"])) for (code, icon), f in zip(ours, t["formats"])]
     keep = [k for k, (code, _, _) in enumerate(fmts) if code not in DROPPED]
-    lists.append((name, [fmts[k] for k in keep] + EXTRA_FORMATS.get(name, [])))
-    filters.append([(bytes.fromhex(t["formats"][k]["rawHex"]), t["formats"][k].get("fileTypeList")) for k in keep] +
-                   [(EXTRA_FILTERS[code], None) for code, _, _ in EXTRA_FORMATS.get(name, [])])
+    fl = []
+    for k in keep:
+        fl.append((fmts[k], (bytes.fromhex(t["formats"][k]["rawHex"]), t["formats"][k].get("fileTypeList"))))
+        if fmts[k][0] in EXTRA_AFTER:
+            extra = EXTRA_AFTER[fmts[k][0]]
+            fl.append((extra, (EXTRA_FILTERS[extra[0]], None)))
+    fl += [(e, (EXTRA_FILTERS[e[0]], None)) for e in EXTRA_FORMATS.get(name, [])]
+    lists.append((name, [f for f, _ in fl]))
+    filters.append([r for _, r in fl])
 at = [n for n, _ in lists].index(EXTRA_TYPE_AFTER) + 1
 for k, (name, fmts) in enumerate(EXTRA_TYPES):
     lists.insert(at + k, (name, fmts))

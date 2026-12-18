@@ -1,5 +1,6 @@
 #!/bin/bash
-# The Apple II save formats (HiRes and Double HiRes, colour and black & white): screens
+# The Apple II save formats (HiRes and Double HiRes, colour and black & white, LoRes, Print
+# Shop graphics and Print Shop IIgs full panels): screens
 # saved in the emulator, each file compared byte for byte with test/check_a2save.py's
 # model of them, made from the same screen saved as $C1.
 cd "$(dirname "$0")/.."

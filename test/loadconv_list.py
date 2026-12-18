@@ -15,6 +15,9 @@ CASES = [  # computer type, format, folder
 # Load formats' computer types are SuperConvert's with MegaconvertGS's Amstrad CPC, Atari
 # 8-bit, MSX and ZX Spectrum after Unix machines (8-11): each one's place in SuperConvert's list.
 SC_TYPE = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 12: 8, 13: 9}
+# CASES count formats as SuperConvert lists them; MegaconvertGS's list has its Print Shop
+# IIgs full panel after Print Shop IIgs color graphic (Apple IIgs specific, 5).
+def ours(t, f): return f + 1 if t == 1 and f > 5 else f
 
 def folder(name):
     """The folder's files in the order they were added: (NAME, type, aux, eof)."""
@@ -74,7 +77,7 @@ if __name__ == "__main__" and sys.argv[1:2] == ["commands"]:
     print("IMAGES")
     print("SAVE C1 *:MCOUT:DLG.C")
     for t, f, name in CASES:
-        print(f"PICK {t} {f}")
+        print(f"PICK {t} {ours(t, f)}")
         print(f"QUEUE 15 {vol}{name}:")
         print("QUEUED")
         print("MENU 283")

@@ -22,6 +22,8 @@
 
 TiffSave    ext
 MoreSave    ext
+PanelRow    ext                         ; SaveMore.s: Print Shop IIgs full panels
+PanelPack   ext
 svPW        =     4
 svIcon      =     5
 svIconAdd   =     6
@@ -37,7 +39,8 @@ svLoRes     =     21                    ; (17-20: Apple II HiRes and Double HiRe
 svDLoRes    =     22                    ; 21, 22: LoRes and Double LoRes;
 svDHRBWP    =     26                    ; 23-26: HiRes and Double HiRes packed;
 svPSGS      =     28                    ; 27, 28: Print Shop B & W and IIgs color;
-svMore      =     29                    ; 29-39: SaveMore.s)
+svMore      =     29                    ; 29-39: SaveMore.s;
+svPanel     =     40                    ; 40: Print Shop IIgs full panel, here)
 
 * SaveFormat: A = format. Out: carry clear, or carry set and A = error.
 SaveFormat  ent
@@ -49,7 +52,11 @@ SaveFormat  ent
             stz   ohnd
             stz   ohnd+2
             jsr   GetL32                ; (a palette for every line?)
-            cmp   #svMore
+            cmp   #svPanel
+            bne   :more
+            jsr   SavePanel
+            bra   :back
+:more       cmp   #svMore
             bcc   :here
             jsl   MoreSave
             bra   :back
@@ -611,6 +618,14 @@ SaveDHRBWP  lda   #$83
 SavePSBW    lda   #7                    ; (Print Shop: 88 x 52 places, PackPS)
             bra   SaveA2
 SavePSGS    lda   #8
+            bra   SaveA2
+* (A Print Shop IIgs full panel: 440 x 364 places in the same colours, kind
+* 10, its rows kept by PanelRow and packed at the end by PanelPack.)
+SavePanel   lda   #10
+            jsr   SaveA2
+            bcs   :out
+            jsl   PanelPack
+:out        rts
 SaveA2      tax
             and   #$0080
             sta   A2Pack
@@ -986,7 +1001,10 @@ A2Line      lda   A2Kind
             sta   NC
             bra   :go
 :nh         cmp   #8                    ; Print Shop IIgs: its eight colours,
-            bne   :n16                  ; numbers 16-23 of PalR8, PalG8, PalB8
+            beq   :ps8                  ; numbers 16-23 of PalR8, PalG8, PalB8
+            cmp   #10                   ; (and its full panel)
+            bne   :n16
+:ps8
             ldx   #0
 :psc        txa
             clc
@@ -1177,11 +1195,11 @@ A2Line      lda   A2Kind
             lda   A2Kind                ; Print Shop: its paper, white (light;
             cmp   #7                    ; colour 16, Print Shop's 0: no ink)
             bcc   :bk
-            lda   #1
-            ldx   A2Kind
-            cpx   #8
-            bne   :wh
             lda   #16
+            ldx   A2Kind
+            cpx   #7
+            bne   :wh
+            lda   #1
 :wh         sta   A2Out
 :bk         lda   A2Kind
             bne   :one
@@ -1601,7 +1619,14 @@ PackLo      lda   A2Y                   ; the text line's offset:
 * bit, a set bit printing ink. Black & white: a dark place prints. The IIgs
 * graphic: yellow (4), magenta (2) and cyan (1) planes of 572 bytes, one
 * after another, white printing none and black all three.
-PackPS      lda   A2Y                   ; the row's offset: 11 y
+PackPS      lda   A2Kind                ; (a full panel: the row to PanelRow)
+            cmp   #10
+            bne   :graphic
+            lda   A2Y
+            ldx   #Dots
+            jsl   PanelRow
+            rts
+:graphic    lda   A2Y                   ; the row's offset: 11 y
             asl
             sta   t0
             asl
@@ -1685,13 +1710,19 @@ A2Fit       lda   A2W
 :keep       lda   A2Kind
             cmp   #7
             bcc   :scr
-            lda   pw                    ; Print Shop
-            ldx   #13
+            ldx   #13                   ; Print Shop (a full panel, 440 x 364:
+            ldy   #22                   ; about 23 x 19)
+            cmp   #10
+            bne   :ps
+            ldx   #19
+            ldy   #23
+:ps         sty   FtD
+            lda   pw
             jsr   Mul16
             lda   MLo
             sta   FtA
             lda   ph
-            ldx   #22
+            ldx   FtD
             jsr   Mul16
             lda   MLo
             ldx   p640
@@ -1867,13 +1898,15 @@ A2E5        dw    0
 A2E7        dw    0
 * By kind: HiRes, HiRes b & w, Double HiRes, Double HiRes b & w, LoRes, (none),
 * Double LoRes, Print Shop b & w (Apple II: 572 bytes and 4 spare, as Print
-* Shop writes them, BIN at $5800), Print Shop IIgs color ($F8, aux $C323).
-A2Ws        dw    140,280,140,560,40,0,80,88,88
-A2Dots      dw    280,280,560,560,0,0,0,88,88
-A2Sizes     dw    8192,8192,16384,16384,1024,0,2048,576,1716
-A2Hs        dw    192,192,192,192,48,0,48,52,52
-A2Auxs      dw    $2000,$2000,$2000,$2000,$0400,0,$0400,$5800,$C323
-A2Types     dw    $06,$06,$06,$06,$06,$06,$06,$06,$F8
+* Shop writes them, BIN at $5800), Print Shop IIgs color ($F8, aux $C323),
+* (none: odd kinds are black & white), Print Shop IIgs full panel ($F8, aux
+* $C324; the 2 bytes a stand-in: PanelPack makes the file).
+A2Ws        dw    140,280,140,560,40,0,80,88,88,0,440
+A2Dots      dw    280,280,560,560,0,0,0,88,88,0,440
+A2Sizes     dw    8192,8192,16384,16384,1024,0,2048,576,1716,0,2
+A2Hs        dw    192,192,192,192,48,0,48,52,52,0,364
+A2Auxs      dw    $2000,$2000,$2000,$2000,$0400,0,$0400,$5800,$C323,0,$C324
+A2Types     dw    $06,$06,$06,$06,$06,$06,$06,$06,$F8,0,$F8
 A2ToLo      db    0,1,8,9,4,5,12,13,2,3,10,11,6,7,14,15
 A2H         dw    0
 * Pattern dither: each place's offset by its line and place (4 x 4 Bayer

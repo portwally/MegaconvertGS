@@ -27,6 +27,9 @@ OPENS = [("HGR.PK", "MCAPPLE:HGR.PIC", "hgr"), ("DHR.PK", "MCAPPLE:DHR.PIC", "dh
 # Print Shop graphics saved here, then opened by themselves (by type and size: B & W 576
 # bytes at $5800, IIgs $F8/$C323): each must give the picture it was saved from.
 REOPEN = [("PSB.PSBW", "MCAPPLE:PSBW.GR", "psbw"), ("PSG.PSGS", "MCAPPLE:PSGS.GR", "psgs")]
+# Print Shop IIgs full panels (440 x 364, PanelSave.s): these pictures, with these options
+# (dithering, size); each also opened again by itself, in its colours.
+PANELS = [("S32", 0, 0), ("S64", 1, 1), ("PSG", 0, 0)]
 # saved as it was loaded: (tag, format) -> the original file
 SAME = {("DHR", "dhr"): "DHR.PIC", ("DHB", "dhrbw"): "DHRBW.PIC", ("HGB", "hgrbw"): "HGRBW.PIC",
         ("LOR", "lores"): "../newfmt/LORES", ("DLR", "dlores"): "../newfmt/DLORES",
@@ -44,6 +47,13 @@ if sys.argv[1:] == ["commands"]:
                 print(f"LOAD AS {fid} *:{disk}")
                 for fmt in OPT_FORMATS:
                     print(f"SAVE AS {fmt} *:MCOUT:{tag}.{fmt.upper()}{d}{f}")
+    for tag, d, f in PANELS:
+        disk, fid = next((disk, fid) for t, disk, fid, w, h in PICTURES if t == tag)
+        print(f"A2OPT {d} {f}")
+        print(f"LOAD AS {fid} *:{disk}")
+        print(f"SAVE AS pspanel *:MCOUT:{tag}.PAN{d}{f}")
+        print(f"LOAD *:MCOUT:{tag}.PAN{d}{f}")
+        print(f"SAVE RGB *:MCOUT:{tag}.PR{d}{f}")
     print("A2OPT 0 0")
     for k, (name, orig, fid) in enumerate(OPENS):
         print(f"LOAD AS {fid} *:{orig}")
@@ -118,22 +128,24 @@ def model(rows, w, h, fmt, dith=0, fit=0, p640=False):
     offset ((2n - 15) x 5 a channel, x 80 for black & white), or (2) nothing, and the
     closest it can be."""
     places = {"hgr": 140, "hgrbw": 280, "dhr": 140, "dhrbw": 560, "lores": 40, "dlores": 80,
-              "psbw": 88, "psgs": 88}[fmt]
+              "psbw": 88, "psgs": 88, "pspanel": 440}[fmt]
     lo = fmt.endswith("lores")
     ps = fmt.startswith("ps")                               # Print Shop: 88 x 52 on white paper
-    H = 48 if lo else 52 if ps else 192
+    panel = fmt == "pspanel"                                # (a full panel: 440 x 364, packed below)
+    H = 48 if lo else 364 if panel else 52 if ps else 192
     bw = fmt.endswith("bw")
     top = 2550 if bw else 255
     nch = 1 if bw else 3
     Wa, Ha, X0, Y0 = places, H, 0, 0
     if fit:
-        A, B = (13 * w, (44 if p640 else 22) * h) if ps else (5 * w, (16 if p640 else 8) * h)
+        A, B = ((19 * w, (46 if p640 else 23) * h) if panel else (13 * w, (44 if p640 else 22) * h) if ps
+                else (5 * w, (16 if p640 else 8) * h))
         if B <= A:
             Ha = max((2 * H * B + A) // (2 * A), 1); Y0 = (H - Ha) // 2
         else:
             Wa = max((2 * places * A + B) // (2 * B), 1); X0 = (places - Wa) // 2
     out = bytearray({"hgr": 8192, "hgrbw": 8192, "dhr": 16384, "dhrbw": 16384, "lores": 1024, "dlores": 2048,
-                     "psbw": 576, "psgs": 1716}[fmt])
+                     "psbw": 576, "psgs": 1716, "pspanel": 7 * 20020}[fmt])
     err = [[0] * (places + 2) for _ in range(nch)]          # for this line, at place + 1
     for y in range(H):
         yy = y - Y0
@@ -206,6 +218,11 @@ def model(rows, w, h, fmt, dith=0, fit=0, p640=False):
             nxt[ch][0] = 0
             nxt[ch][places + 1] = 0
         err = nxt
+        if panel:                                           # a plane for each colour code, 55 bytes a row
+            for i, d in enumerate(dots):
+                if d > 16:
+                    out[(d - 17) * 20020 + y * 55 + (i >> 3)] |= 0x80 >> (i & 7)
+            continue
         if ps:                                              # Print Shop: 11 bytes a row, top bit first
             for i, d in enumerate(dots):
                 at, bit = y * 11 + (i >> 3), 0x80 >> (i & 7)
@@ -231,7 +248,27 @@ def model(rows, w, h, fmt, dith=0, fit=0, p640=False):
                 out[rowoff(y) + g] = byte
             else:
                 out[rowoff(y) + g // 2 + (8192 if g & 1 else 0)] = byte
+    if panel:
+        return panel_file(out)
     return bytes(out)
+
+def panel_file(planes):
+    """PanelSave.s: a byte with bit k for each colour code k that has dots (none: an empty
+    black plane), then those planes as one PackBits stream: runs of 3 or more (over 128:
+    $80 and a 16-bit count), else bytes as they are, up to 128, until three alike begin."""
+    used = [k for k in range(1, 8) if any(planes[(k - 1) * 20020:k * 20020])] or [7]
+    d = b"".join(planes[(k - 1) * 20020:k * 20020] for k in used)
+    o, i = bytearray([sum(1 << k for k in used)]), 0
+    while i < len(d):
+        n = 1
+        while i + n < len(d) and n < 0xFFFF and d[i + n] == d[i]: n += 1
+        if n >= 3:
+            o += bytes((0x80, n & 255, n >> 8, d[i])) if n > 128 else bytes((257 - n, d[i])); i += n
+            continue
+        j = i
+        while j < len(d) and j - i < 128 and not (j + 2 < len(d) and d[j] == d[j + 1] == d[j + 2]): j += 1
+        o += bytes((j - i - 1,)) + d[i:j]; i = j
+    return bytes(o)
 
 def unpackbytes(d):
     o, i = bytearray(), 0
@@ -306,6 +343,36 @@ for d, f in OPTIONS:
             good = got == want
             ok &= good
             print(f"{name:14} {'OK' if good else 'DIFFERENT' if got else 'not saved'}")
+PANEL_RGB = [(255, 255, 255), (0, 0, 255), (221, 0, 0), (119, 34, 204), (255, 255, 0), (0, 238, 0), (255, 119, 0), (0, 0, 0)]
+def panel_rgb(f):                                           # (as PSPanel.s loads it)
+    codes = [k for k in range(1, 8) if f[0] >> k & 1]
+    d, i = bytearray(), 1
+    while i < len(f):
+        n = f[i]; i += 1
+        if n < 128: d += f[i:i + n + 1]; i += n + 1
+        elif n > 128: d += f[i:i + 1] * (257 - n); i += 1
+        else: d += f[i + 2:i + 3] * (f[i] | f[i + 1] << 8); i += 3
+    rgb = bytearray()
+    for y in range(364):
+        for x in range(440):
+            c = 0
+            for n, k in enumerate(codes):
+                if d[n * 20020 + y * 55 + (x >> 3)] >> (7 - (x & 7)) & 1: c |= k
+            rgb += bytes(PANEL_RGB[c])
+    return bytes(rgb)
+for tag, d, f in PANELS:
+    w, h = next((w, h) for t, disk, fid, w, h in PICTURES if t == tag)
+    scr, _ = ours(f"{tag}.C")
+    rows = colours(scr, w, h)
+    want = model(rows, w, h, "pspanel", d, f, bool(scr[0x7D00] & 0x80))
+    got, typ = ours(f"{tag}.PAN{d}{f}")
+    good = got == want and typ.upper().startswith("F8C324")
+    ok &= good
+    print(f"{tag}.PAN{d}{f:<6} {typ or '':10} {'OK' if good else 'DIFFERENT' if got else 'not saved'}")
+    back, _ = ours(f"{tag}.PR{d}{f}")
+    good = back is not None and back == panel_rgb(want)
+    ok &= good
+    print(f"{tag}.PAN{d}{f:<6} opened again in its colours {'OK' if good else 'DIFFERENT'}")
 log = open(os.path.join(root, "build", "test", "results", "MC.LOG#040000"), "rb").read().decode().split("\r")
 for k, (name, orig, fid) in enumerate(OPENS):
     a, _ = ours(f"O{k}A")

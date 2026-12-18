@@ -197,6 +197,16 @@ segment includes.
   black & white), 41 s (Double HiRes colour) and 30 s (Double HiRes black & white). The
   segment was at the 64K limit: the new code keeps its line buffers in GIF's LZW tables,
   and PNG's two line buffers moved there too.
+- **Print Shop IIgs full panel** (save number 40): the Apple II save engine in Save.s
+  as kind 10 (odd kinds are black and white, so 9 is unused), 440 x 364 places in the
+  Print Shop IIgs graphic's eight colours on white paper, the size option keeping about
+  23 x 19 (the panel's 110 x 91, rounded so the 16-bit fitting arithmetic holds). Each
+  finished row goes to `src/PanelSave.s` in the SaveMore segment (`PanelRow`), which keeps
+  a plane for each colour code in a 140140-byte buffer; `PanelPack` then writes the plane
+  mask and the used planes as one PackBits stream, as Print Shop IIgs's own panels are
+  packed: runs of 3 bytes or more (over 128: $80 and a 16-bit count), literals up to 128
+  until three alike begin, packets crossing rows and planes. Save.s had about 300 bytes
+  free, so only the dispatch and the kind's tables are there.
 - **Apple II LoRes and Double LoRes** (save numbers 21, 22; load formats 72, 73 in the
   Other segment, `src/LoRes.s`): the text page, 1024 bytes (Double LoRes: the auxiliary
   page, then the main one, 2048 bytes), a byte two blocks, the top one in its low 4 bits,

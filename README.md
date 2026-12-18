@@ -40,7 +40,7 @@ reference of all load and save formats, with colour screenshots.
 - **Save** as Apple Preferred, $C1, PackBytes, PaintWorks, Finder icons, icon resources,
   a desktop background INIT, hex data, GIF, PNG, TIFF and BMP, as Apple II HiRes,
   Double HiRes, LoRes and Double LoRes screens, and as Print Shop graphics (Apple II
-  black & white and IIgs colour).
+  black & white and IIgs colour) and ★ Print Shop IIgs full panels.
 - **Extras:** Oscilloscope Art, Examine file (hex, text and histogram), the System info
   report, font lists and key chart, Preferences, and help for every menu item.
 
@@ -114,7 +114,7 @@ Finder icon (a new file, or added to one), icon resource (★ a new file, or add
 desktop background image INIT, hex data, GIF, PNG (with compression and comment options),
 TIFF (with SuperConvert's TIFF Save Options), ★ BMP, ★ Apple II HiRes and Double HiRes
 (colour or black & white, plain or ★ packed), ★ Apple II LoRes and Double LoRes, ★ Print Shop
-graphics (Apple II black & white, IIgs colour), and pictures for other computers: ★ Atari ST
+graphics (Apple II black & white, IIgs colour, ★ IIgs full panels), and pictures for other computers: ★ Atari ST
 Degas Elite (.PC1 in 320 mode, .PC2 in 640 mode with four colours), ★ Amstrad CPC Mode 0 and
 Mode 1 screens (.SCR, half the width, with an OCP Art Studio .PAL file beside it for the
 colours), ★ MSX2 Screen 7 (512 x 212, 16 colours) and Screen 8 (256 x 212, the fixed 256
@@ -131,7 +131,9 @@ type $08 (FOT), aux type $4000 or $4001, packed with PackBytes. Print Shop graph
 fitted to 88 x 52 dots on white paper and dithered with the same options: the Apple II
 graphic in black and white (type $06, aux type $5800, 576 bytes, as Print Shop writes it;
 copy it to a DOS 3.3 disk for Print Shop), the IIgs graphic in its eight colours (type
-$F8, aux type $C323, 1716 bytes, as on Print Shop IIgs's own disks). With Babelfish installed,
+$F8, aux type $C323, 1716 bytes, as on Print Shop IIgs's own disks). A ★ Print Shop IIgs full
+panel is made the same way at 440 x 364 dots (type $F8, aux type $C324), packed as Print Shop
+IIgs packs its own. With Babelfish installed,
 its exports write the screen image (PixelMap Export: Apple Preferred, Super Hi-Res,
 MacPaint or Print Shop) or the true colour picture (True Color Export: a raw PPM)
 through Babelfish's Export dialog.

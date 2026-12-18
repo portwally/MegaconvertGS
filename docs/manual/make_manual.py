@@ -431,7 +431,8 @@ colors, ProDOS type $F8, aux type $C324, as on the Print Shop IIgs Graphics Libr
 as a true color picture (Open knows it by its type), to convert or save in any other format.</li></ul>
 <p>Saving fits the picture to 88 x 52 dots on white paper and dithers it, with the same options as the Apple II saves (in the
 <b>Print Shop save options</b> window): dark places print in black and white, and a color graphic takes the closest of its eight
-colors. A Print Shop graphic you opened saves back unchanged.</p>
+colors. A Print Shop graphic you opened saves back unchanged. <b>Print Shop IIgs full panel</b> in Save formats does the same at
+440 x 364 dots, for a whole panel of a Print Shop IIgs page, and packs the file as Print Shop IIgs does.</p>
 """))
 
 body.append(chapter("babelfish", "Babelfish",

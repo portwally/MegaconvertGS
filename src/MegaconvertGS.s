@@ -2982,7 +2982,7 @@ IdO50   asc   'tiff',00
 SaveIds     da    0,IdC1,IdAPF,IdPacked,IdPW,SiIcon,SiIconAdd,SiRIcon,SiRIconAdd,SiHex,IdGIF,IdPNG,IdO50
             da    SiDesk,IdBFTrue,IdBFPix,IdBMP,IdHGR,IdHGRBW,IdDHR,IdDHRBW,IdLoRes,IdDLoRes
             da    SiHGRP,SiHGRBWP,SiDHRP,SiDHRBWP,IdPSBW,IdPSGS
-            da    SiPC1,SiPC2,IdCPC0,IdCPC1,SiSC7,SiSC8,SiMac,IdO42,SiPPM,Id3200,SiDG
+            da    SiPC1,SiPC2,IdCPC0,IdCPC1,SiSC7,SiSC8,SiMac,IdO42,SiPPM,Id3200,SiDG,IdPSPanel
 SiPC1       asc   'pc1',00
 SiPC2       asc   'pc2',00
 SiSC7       asc   'sc7',00

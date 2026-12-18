@@ -106,25 +106,25 @@ FmMems1     =     *
             dw    fmtPSGS,1,Filt1x5
             adrl  FmName1x6
             db    0,0
-            dw    fmtCGT,1,Filt1x6
+            dw    fmtPSPanel,2,Filt1x6
             adrl  FmName1x7
             db    0,0
-            dw    fmtIcon,1,Filt1x7
+            dw    fmtCGT,1,Filt1x7
             adrl  FmName1x8
             db    0,0
-            dw    fmtAST,2,Filt1x8
+            dw    fmtIcon,1,Filt1x8
             adrl  FmName1x9
             db    0,0
-            dw    fmtCEyes,2,Filt1x9
+            dw    fmtAST,2,Filt1x9
             adrl  FmName1x10
             db    0,0
-            dw    fmt3200,1,Filt1x10
+            dw    fmtCEyes,2,Filt1x10
             adrl  FmName1x11
             db    0,0
-            dw    fmt3200C,1,Filt1x11
+            dw    fmt3200,1,Filt1x11
             adrl  FmName1x12
             db    0,0
-            dw    fmtPSPanel,2,Filt1x12
+            dw    fmt3200C,1,Filt1x12
 FmMems2     =     *
             adrl  FmName2x0
             db    $80,0
@@ -284,7 +284,7 @@ FmMems13     =     *
             adrl  FmName13x1
             db    0,0
             dw    54,1,Filt13x1
-NSaves      =     39
+NSaves      =     40
 SaveMems    =     *
             adrl  SvName0
             db    0,0
@@ -372,35 +372,38 @@ SaveMems    =     *
             dw    28,1,0
             adrl  SvName28
             db    0,0
-            dw    29,1,0
+            dw    40,1,0
             adrl  SvName29
             db    0,0
-            dw    30,1,0
+            dw    29,1,0
             adrl  SvName30
             db    0,0
-            dw    31,1,0
+            dw    30,1,0
             adrl  SvName31
             db    0,0
-            dw    32,1,0
+            dw    31,1,0
             adrl  SvName32
             db    0,0
-            dw    33,1,0
+            dw    32,1,0
             adrl  SvName33
             db    0,0
-            dw    34,1,0
+            dw    33,1,0
             adrl  SvName34
             db    0,0
-            dw    35,1,0
+            dw    34,1,0
             adrl  SvName35
             db    0,0
-            dw    36,1,0
+            dw    35,1,0
             adrl  SvName36
             db    0,0
-            dw    37,1,0
+            dw    36,1,0
             adrl  SvName37
             db    0,0
-            dw    38,1,0
+            dw    37,1,0
             adrl  SvName38
+            db    0,0
+            dw    38,1,0
+            adrl  SvName39
             db    0,0
             dw    39,1,0
 TyName0     dfb   15
@@ -441,20 +444,20 @@ FmName1x4   dfb   30
             asc   'Paintworks Gold 640 mode files'
 FmName1x5   dfb   29
             asc   'Print Shop IIgs color graphic'
-FmName1x6   dfb   33
-            asc   'PS IIgs built-in (GRAPHIC.CGT0-7)'
-FmName1x7   dfb   16
-            asc   'Finder icon file'
-FmName1x8   dfb   34
-            asc   'AST picture data file (color only)'
-FmName1x9   dfb   29
-            asc   'ComputerEyes GS raw data file'
-FmName1x10  dfb   33
-            asc   '"3200 color" uncompressed picture'
-FmName1x11  dfb   31
-            asc   '"3200 color" compressed picture'
-FmName1x12  dfb   26
+FmName1x6   dfb   26
             asc   'Print Shop IIgs full panel'
+FmName1x7   dfb   33
+            asc   'PS IIgs built-in (GRAPHIC.CGT0-7)'
+FmName1x8   dfb   16
+            asc   'Finder icon file'
+FmName1x9   dfb   34
+            asc   'AST picture data file (color only)'
+FmName1x10  dfb   29
+            asc   'ComputerEyes GS raw data file'
+FmName1x11  dfb   33
+            asc   '"3200 color" uncompressed picture'
+FmName1x12  dfb   31
+            asc   '"3200 color" compressed picture'
 TyName2     dfb   8
             asc   'Atari ST'
 FmName2x0   dfb   24
@@ -633,27 +636,29 @@ SvName26    dfb   24
             asc   'Print Shop B & W graphic'
 SvName27    dfb   29
             asc   'Print Shop IIgs color graphic'
-SvName28    dfb   37
-            asc   'Atari ST Degas Elite, 320 mode (.PC1)'
+SvName28    dfb   26
+            asc   'Print Shop IIgs full panel'
 SvName29    dfb   37
+            asc   'Atari ST Degas Elite, 320 mode (.PC1)'
+SvName30    dfb   37
             asc   'Atari ST Degas Elite, 640 mode (.PC2)'
-SvName30    dfb   25
-            asc   'Amstrad CPC Mode 0 (.SCR)'
 SvName31    dfb   25
+            asc   'Amstrad CPC Mode 0 (.SCR)'
+SvName32    dfb   25
             asc   'Amstrad CPC Mode 1 (.SCR)'
-SvName32    dfb   20
-            asc   'MSX2 Screen 7 (.SC7)'
 SvName33    dfb   20
+            asc   'MSX2 Screen 7 (.SC7)'
+SvName34    dfb   20
             asc   'MSX2 Screen 8 (.SC8)'
-SvName34    dfb   8
+SvName35    dfb   8
             asc   'MacPaint'
-SvName35    dfb   20
+SvName36    dfb   20
             asc   'PC Paintbrush (.PCX)'
-SvName36    dfb   22
+SvName37    dfb   22
             asc   'Portable Pixmap (.PPM)'
-SvName37    dfb   26
+SvName38    dfb   26
             asc   '$C1,2 "3200 color" picture'
-SvName38    dfb   20
+SvName39    dfb   20
             asc   '$C0,8005 DreamGrafix'
 * File filters: types (A, B; $FFFF: a list), aux min, max, EOF min, max.
 Filt0x0     dw    $0806,$0000,$FFFF
@@ -700,20 +705,20 @@ Filt1x4     dw    $C1C0,$0000,$FFFF
             adrl  $1,$FFFFFF
 Filt1x5     dw    $F8F8,$C323,$C323
             adrl  $6B4,$700
-Filt1x6     dw    $0606,$0000,$FFFF
-            adrl  $35A0,$3640
-Filt1x7     dw    $CACA,$0000,$FFFF
-            adrl  $10,$FFFFF
-Filt1x8     dw    $C106,$4180,$8001
-            adrl  $17700,$17FFF
-Filt1x9     dw    $0606,$0000,$FFFF
-            adrl  $2EE00,$30100
-Filt1x10    dw    $C106,$0000,$FFFF
-            adrl  $9600,$9700
-Filt1x11    dw    $C0C0,$3200,$3200
-            adrl  $100,$99999
-Filt1x12    dw    $F8F8,$C324,$C324
+Filt1x6     dw    $F8F8,$C324,$C324
             adrl  $2,$FFFFF
+Filt1x7     dw    $0606,$0000,$FFFF
+            adrl  $35A0,$3640
+Filt1x8     dw    $CACA,$0000,$FFFF
+            adrl  $10,$FFFFF
+Filt1x9     dw    $C106,$4180,$8001
+            adrl  $17700,$17FFF
+Filt1x10    dw    $0606,$0000,$FFFF
+            adrl  $2EE00,$30100
+Filt1x11    dw    $C106,$0000,$FFFF
+            adrl  $9600,$9700
+Filt1x12    dw    $C0C0,$3200,$3200
+            adrl  $100,$99999
 Filt2x0     dw    $0406,$0000,$FFFF
             adrl  $7D22,$8000
 Filt2x1     dw    $0406,$0000,$FFFF
